@@ -8,8 +8,14 @@ const portales = [
   "https://www.pararius.com/pisos/amsterdam/0-1500/1-alcobas/40m2",
   "https://www.pararius.com/pisos/amsterdam/cuarto-sitio/0-900",
   "https://www.funda.nl/zoeken/huur?selected_area=amsterdam&price=0-1500",
-  ...["apartment", "room", "properties"].map(t => `https://kamernet.nl/en/for-rent/${t}-amsterdam`),
-  ...["apartment/", "room/", ""].map(t => `https://rentola.nl/en/rent/${t}amsterdam`)
+  "https://kamernet.nl/en/for-rent/properties-amsterdam?searchCategories=2,4&radius=1&maxRent=15&minSize=19",
+  "https://kamernet.nl/en/for-rent/room-amsterdam?radius=1&maxRent=9",
+  "https://rentola.nl/en/rent?location=amsterdam&property_types=apartment,studio,house&rent=0-1500&size=40",
+  "https://ikwilhuren.nu/aanbod/",
+  "https://www.123wonen.nl/huurwoningen/in/amsterdam",
+  "https://www.nederwoon.nl/search?city=Amsterdam",
+  "https://vbtverhuurmakelaars.nl/huurwoningen-amsterdam",
+  "https://vbtverhuurmakelaars.nl/woningen"
 ];
 const enlaces = new Set([...[...html.matchAll(/href=\\?"(https:\/\/[^"\\$]+)/g)].map(m => m[1]), ...portales]);
 let rotos = 0;

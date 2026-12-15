@@ -14,7 +14,10 @@ const trozo = (desde, hasta) => {
 const api = vm.runInNewContext(`
   ${trozo("/* Convierte", "/* --- Formulario --- */")}
   ${trozo("const LIMITES", "const PERMISO")}
-  ({ extraer, deducirDeUrl, tituloDesdeUrl, LIMITES })`, { URL });
+  ${trozo("const texto = v", "const fechaValida")}
+  ${trozo("const ZONAS", "const nombreZona")}
+  ${trozo("/* Enlaces.", "const leerBusqueda")}
+  ({ extraer, deducirDeUrl, tituloDesdeUrl, LIMITES, urlFunda, urlKamernet, urlRentola, filtrosAEnlace, filtrosDeEnlace })`, { URL, URLSearchParams });
 
 const leer = (texto, esperado) => {
   const r = api.extraer(texto);
@@ -52,7 +55,20 @@ test("Pararius en español", () => leer(`Piso Voorbeeldstraat
 2 habitaciones
 Este piso tiene 1 dormitorio. Fianza: 2.900 €.`, { precio: 1450, m2: 48, hab: 1, fianza: 2900 }));
 
+test("Rentola: los ejemplos de su buscador no son el anuncio", () => leer(`Try asking for...
+Rooms
+“2-bedroom”
+By budget
+“Under 600 per month”
+“at least 55 square meters”
+1 room apartment of 48m² in Amsterdam
+Voorbeeldstraat, 1000 AA Amsterdam, Netherlands
+€1.042 / month
+39 - 73 m²
+€729 - 1.355`, { precio: 1042, m2: 48 }));
+
 test("«3 kamers» sin más cuenta el salón", () => leer("Huur € 1.100 p/m, 3 kamers, 50 m2", { hab: 2, kamers: 3 }));
+test("«2-kamer appartement» manda sobre los tamaños del resto del edificio", () => leer("Te huur: luxe 2-kamer appartement\n€ 1.042 per maand, 56 m²\nHet complex heeft tweekamer- tot vierkamerappartementen", { hab: 1, kamers: 2 }));
 test("el garaje no es el alquiler", () => leer("Parkeerplaats € 250 per maand\nHuurprijs € 1.500 per maand", { precio: 1500 }));
 test("una tasa de registro no dice nada del empadronamiento", () => leer("Rent €900 per month. Registration fee €30.", { precio: 900, emp: undefined }));
 
@@ -66,6 +82,30 @@ test("enlaces de los tres portales", () => {
     assert.deepEqual({ ...api.deducirDeUrl(u) }, { tipo }, u);
     assert.equal(api.tituloDesdeUrl(u), titulo);
   }
+});
+
+test("calles en los enlaces de inmobiliarias", () => {
+  assert.equal(api.tituloDesdeUrl("https://www.123wonen.nl/huur/amsterdam/flat+galerij-portiek/voor+beeldstraat-1234-14"), "Voor Beeldstraat");
+  assert.equal(api.tituloDesdeUrl("https://rentola.nl/en/listings/mvgm-te-huur-voorbeeldstein-366-amsterdam-p1a2b3c"), "Voorbeeldstein 366");
+  assert.equal(api.tituloDesdeUrl("https://rentola.nl/en/listings/corridorflat-in-amsterdam-p1a2b3c"), "");
+  assert.equal(api.tituloDesdeUrl("https://ikwilhuren.nu/object/amsterdam-1000aa-53-jan-voorbeeldstraat-" + "0a".repeat(16) + "/"), "Jan Voorbeeldstraat 53");
+});
+
+test("los enlaces llevan todos los filtros", () => {
+  const b = { tipo: "piso", zonas: ["amsterdam", "diemen"], min: null, max: 1500, m2: 40, hab: 1 };
+  assert.equal(api.urlKamernet(b, "amsterdam"), "https://kamernet.nl/en/for-rent/properties-amsterdam?searchCategories=2,4&radius=1&maxRent=15&minSize=19");
+  // Cifras que no están en su lista: precio hacia arriba, metros hacia abajo
+  assert.match(api.urlKamernet({ ...b, max: 1600, m2: 43 }, "amsterdam"), /maxRent=16&minSize=19$/);
+  assert.match(api.urlKamernet({ ...b, max: 99999, m2: 300 }, "amsterdam"), /maxRent=34&minSize=26$/);
+  assert.equal(api.urlKamernet({ ...b, tipo: "habitacion", max: null, m2: null }, "diemen"), "https://kamernet.nl/en/for-rent/room-diemen?radius=1");
+  assert.equal(api.urlRentola(b, "amsterdam"), "https://rentola.nl/en/rent?location=amsterdam&property_types=apartment,studio,house&rent=0-1500&size=40");
+  assert.match(api.urlRentola({ ...b, min: 700, max: null }, "amsterdam"), /rent=700-20000/);
+});
+
+test("el enlace para compartir devuelve los mismos filtros", () => {
+  const b = { tipo: "ambos", zonas: ["amsterdam", "haarlem"], min: 500, max: 1400, m2: 30, hab: 2 };
+  assert.equal(JSON.stringify(api.filtrosDeEnlace(api.filtrosAEnlace(b))), JSON.stringify(b));
+  assert.deepEqual([...api.filtrosDeEnlace("#f=tipo=x&zonas=<b>&max=-3").zonas], []);
 });
 
 test("hay límites legales para el año en curso", () => {

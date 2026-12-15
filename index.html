@@ -103,7 +103,7 @@ legend{font-weight:600;padding:0;margin-bottom:8px}
 @media (prefers-color-scheme:dark){.tag.es{background:#1d3a26;color:#8fe0a4}}
 .portal p{margin:0}.portal details summary{font-size:.92rem;font-weight:500;color:var(--ink-2)}
 .portal ul{margin:0;padding-left:1.2em;color:var(--ink-2);font-size:.92rem}
-.portal .btn{text-decoration:none}
+.portal .btn{text-decoration:none;text-align:center}.portal .visto:empty{display:none}
 .portal .btn.sec{font-size:.95rem;min-height:44px}
 .warn{background:var(--accent-soft);border-radius:var(--r-sm);padding:10px 12px;font-size:.92rem}
 
@@ -248,15 +248,28 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
         <div class="field"><label for="fHab">Dormitorios (mínimo)</label>
           <select id="fHab"><option value="0">Da igual</option><option value="1">1 o más</option><option value="2">2 o más</option><option value="3">3 o más</option><option value="4">4 o más</option></select></div>
       </div>
+      <button class="btn" type="button" id="btnCompartir" style="width:100%">Copiar enlace con mis filtros</button>
+      <p class="hint" style="margin:6px 0 0">Para abrirlos en otro dispositivo o que alguien busque contigo. Solo lleva los filtros.</p>
     </details>
 
     <div class="card">
       <h3>¿Te gusta un piso?</h3>
-      <p class="hint" style="margin:0 0 10px">Copia el enlace y el texto del anuncio, vuelve aquí y pégalos. Lo que guardes dentro del portal no llega a «Mis pisos».</p>
+      <p class="hint" style="margin:0 0 10px">Copia el enlace o el texto del anuncio, vuelve aquí y pulsa el botón: los datos se rellenan solos. Lo que guardes dentro del portal no llega a «Mis pisos».</p>
       <button class="btn" type="button" id="btnAnadirBuscar" style="width:100%">+ Añadir a Mis pisos</button>
+      <details id="detFavorito"><summary>Más rápido: guardar desde el propio anuncio</summary>
+        <p class="hint">Es un favorito del navegador. Lo pulsas con un anuncio abierto y la ficha se abre aquí con todo puesto.</p>
+        <p><a class="btn" id="favorito" href="#buscar">Guardar en Mi casa</a></p>
+        <ul class="bul">
+          <li><b>Ordenador:</b> arrastra ese botón a la barra de favoritos.</li>
+          <li><b>Móvil o tablet:</b> pulsa «Copiar código». Guarda cualquier página en favoritos, edita ese favorito, ponle de nombre «Guardar piso» y pega el código donde está la dirección. En Chrome de Android se usa escribiendo «Guardar piso» en la barra de direcciones y tocando el favorito.</li>
+          <li>Si abres esta web desde un icono en la pantalla de inicio del iPad o iPhone, no lo uses: guardaría los pisos en Safari, que es un sitio aparte. Ahí usa «Pegar».</li>
+        </ul>
+        <button class="btn" type="button" id="btnFavorito" style="width:100%">Copiar código</button>
+      </details>
     </div>
 
     <h3>Abre un portal</h3>
+    <p class="hint" id="ronda" aria-live="polite"></p>
     <div id="portales"></div>
   </section>
 
@@ -399,7 +412,7 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
     </details>
 
     <details class="card" id="ayudaPago">
-      <summary>Rentola y Stekkies: qué cuestan</summary>
+      <summary>Portales de pago: qué hacen y cómo hacerlo gratis</summary>
       <div id="listaPago"></div>
     </details>
 
@@ -420,6 +433,7 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
         <li>Se guarda sin cifrar: quien use este dispositivo con tu sesión abierta puede verlo. Evita los ordenadores compartidos.</li>
         <li>La página está alojada en GitHub, que registra datos técnicos de las visitas, como la dirección IP. Lo explica en su <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">política de privacidad</a> (en inglés).</li>
         <li>Al abrir un portal, este recibe los filtros de tu búsqueda (zona, precio, metros) y aplica sus propias cookies y normas. Tu nombre y tus ingresos no van en el enlace.</li>
+        <li>El favorito «Guardar en Mi casa» lee el anuncio en tu navegador y lo trae aquí sin pasar por ningún servidor. «Buscarlo gratis en otra web» sí envía la dirección del piso a Google.</li>
         <li>Para borrarlo todo: Ajustes › Borrar mis datos. Las copias que hayas descargado tienes que borrarlas tú.</li>
       </ul>
     </details>
@@ -503,7 +517,8 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
         <input id="pUrl" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
       <div class="field"><label for="pTexto">Texto del anuncio<span class="hint">Cópialo entero y pégalo: los datos se rellenan solos. Vale en neerlandés, inglés o español.</span></label>
         <textarea id="pTexto" rows="3" placeholder="Pega aquí el texto…"></textarea></div>
-      <button class="btn" id="pExtraer" type="button">Volver a leer el texto</button>
+      <button class="btn primary" id="pPegar" type="button" style="width:100%">Pegar lo que he copiado</button>
+      <button class="btn" id="pExtraer" type="button" style="margin-top:8px">Volver a leer el texto</button>
       <p class="hint" id="pExtraido" role="status" aria-live="polite"></p>
     </div>
     <div class="card">
@@ -544,7 +559,7 @@ const KEY = "alquiler-ams-v1";
 const KEY_DANADO = KEY + "-danado";
 const VERSION = 1;
 const busquedaBase = () => ({ tipo: "piso", zonas: ["amsterdam"], min: null, max: null, m2: null, hab: 0 });
-const vacio = () => ({ version: VERSION, ajustes: { presupuesto: null, ingresos: null, ingresosOtro: null, multiplo: 3 }, busqueda: busquedaBase(), perfil: {}, docs: {}, pisos: [] });
+const vacio = () => ({ version: VERSION, ajustes: { presupuesto: null, ingresos: null, ingresosOtro: null, multiplo: 3 }, busqueda: busquedaBase(), perfil: {}, docs: {}, vistos: {}, pisos: [] });
 let memoria = null; // por si el navegador bloquea el almacenamiento
 let danado = null; // texto guardado que no se pudo leer
 let estado; // se carga más abajo, cuando ya existen las listas que usa normalizar()
@@ -588,6 +603,7 @@ function normalizar(d) {
     },
     perfil: Object.fromEntries(["nombre", "trabajo", "contrato", "personas", "entrada", "sobre"].map(k => [k, texto(pf[k])])),
     docs: Object.fromEntries(DOCS.map(([k]) => [k, docs[k] === true])),
+    vistos: Object.fromEntries(["pararius", "funda", "inmobiliarias", "kamernet", "rentola", "stekkies"].map(k => [k, fechaValida(texto(objeto(d.vistos)[k]))]).filter(([, v]) => v)),
     pisos: (Array.isArray(d.pisos) ? d.pisos : []).filter(p => p && typeof p === "object" && !Array.isArray(p)).map(p => {
       let id = texto(p.id);
       if (!id || ids.has(id)) id = nuevoId();
@@ -646,7 +662,7 @@ function ir() {
   }
   alMensaje = false;
 }
-addEventListener("hashchange", ir);
+addEventListener("hashchange", () => { recibir(); ir(); });
 // El hash elige la sección: el enlace de salto solo debe mover el foco
 $(".skip").onclick = e => { e.preventDefault(); $("#contenido").focus(); };
 
@@ -772,15 +788,54 @@ function urlFunda(b) {
   if (b.max !== null || b.min !== null) q.push(`price=${b.min ?? 0}-${b.max ?? ""}`);
   if (b.m2 > 0) q.push(`floor_area=${b.m2}-`);
   if (b.hab > 0) q.push(`bedrooms=${b.hab}-`);
+  q.push("sort=publish_date_sort_order_desc"); // lo más nuevo primero
   return "https://www.funda.nl/zoeken/huur?" + q.join("&");
 }
+/* Kamernet no admite cualquier cifra: el enlace lleva la posición en su lista desplegable (comprobado el 15-12-2026).
+   El precio se redondea hacia arriba y los metros hacia abajo, para no dejar fuera ningún piso válido. */
+const KAMERNET_PRECIO = [0, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1750, 2000, 2250, 2500, 2750, 3000, 3250, 3500, 3750, 4000, 4250, 4500, 4750, 5000, 5250, 5500, 5750, 6000, 20000];
+const KAMERNET_M2 = [0, 0, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 45, 50, 60, 70, 80, 90, 100];
+const kamernetPrecio = max => { const i = KAMERNET_PRECIO.findIndex(v => v >= max); return i < 0 ? KAMERNET_PRECIO.length - 1 : i; };
+const kamernetM2 = m2 => KAMERNET_M2.findLastIndex(v => v <= m2);
 function urlKamernet(b, zona) {
-  const tipo = { piso: "apartment", habitacion: "room", ambos: "properties" }[b.tipo];
-  return `https://kamernet.nl/en/for-rent/${tipo}-${zona}`;
+  // radius=1 es «+0 km»: sin él, Kamernet busca 10 km a la redonda
+  const q = ["radius=1"];
+  if (b.tipo === "piso") q.unshift("searchCategories=2,4"); // apartamentos y estudios
+  if (b.max) q.push("maxRent=" + kamernetPrecio(b.max));
+  if (b.m2 >= 6) q.push("minSize=" + kamernetM2(b.m2));
+  return `https://kamernet.nl/en/for-rent/${b.tipo === "habitacion" ? "room" : "properties"}-${zona}?${q.join("&")}`;
 }
 
 function urlRentola(b, zona) {
-  return `https://rentola.nl/en/rent/${{ piso: "apartment/", habitacion: "room/", ambos: "" }[b.tipo]}${zona}`;
+  const q = ["location=" + zona], tipos = { piso: "apartment,studio,house", habitacion: "room" }[b.tipo];
+  if (tipos) q.push("property_types=" + tipos);
+  if (b.max || b.min) q.push(`rent=${b.min || 0}-${b.max || 20000}`); // sin máximo, Rentola no devuelve nada
+  if (b.m2 > 0) q.push("size=" + b.m2);
+  return "https://rentola.nl/en/rent?" + q.join("&");
+}
+
+/* Webs de las propias inmobiliarias: de ahí sacan buena parte de sus pisos los servicios de avisos de pago */
+// true: un botón por zona. NederWoon ya enseña también los alrededores
+const INMOBILIARIAS = [
+  ["ikwilhuren.nu (MVGM)", () => "https://ikwilhuren.nu/aanbod/"],
+  ["123Wonen", z => `https://www.123wonen.nl/huurwoningen/in/${z}`, true],
+  ["NederWoon", z => `https://www.nederwoon.nl/search?city=${z[0].toUpperCase() + z.slice(1)}`],
+  ["VB&T", z => z === "amsterdam" ? "https://vbtverhuurmakelaars.nl/huurwoningen-amsterdam" : "https://vbtverhuurmakelaars.nl/woningen"]
+];
+
+/* Enlace con los filtros dentro (#f=…): quien lo abre los encuentra ya rellenos. Lo que va tras «#» no se envía a ningún servidor */
+function filtrosAEnlace(b) {
+  const q = new URLSearchParams({ tipo: b.tipo, zonas: b.zonas.join(".") });
+  for (const k of ["min", "max", "m2", "hab"]) if (b[k]) q.set(k, b[k]);
+  return "#f=" + q;
+}
+function filtrosDeEnlace(hash) {
+  const q = new URLSearchParams(hash.slice(3)), n = k => numero(q.get(k)) || null;
+  return {
+    tipo: unoDe(q.get("tipo"), ["piso", "habitacion", "ambos"], "piso"),
+    zonas: ZONAS.map(z => z[0]).filter(id => (q.get("zonas") || "").split(".").includes(id)),
+    min: n("min"), max: n("max"), m2: n("m2"), hab: unoDe(n("hab"), [1, 2, 3, 4], 0)
+  };
 }
 
 const leerBusqueda = () => estado.busqueda;
@@ -808,13 +863,13 @@ function pintarPortales() {
   const cont = $("#portales");
   if (!sel.length) { cont.innerHTML = `<div class="card warn">Marca al menos una zona.</div>`; return; }
   if (b.min && b.max && b.min > b.max) { cont.innerHTML = `<div class="card warn">El precio mínimo es mayor que el máximo. Corrígelo para abrir los portales.</div>`; return; }
-  const boton = (url, txt) => `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(txt)}</a>`;
+  const boton = (url, txt, clase = "primary") => `<a class="btn ${clase}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(txt)}</a>`;
   // Los que buscan una ciudad cada vez llevan un botón por zona
   const porZona = (nombre, fn) => sel.map(z => boton(fn(z), sel.length > 1 ? nombreZona(z) : "Abrir " + nombre)).join("");
-  const pendiente = [b.max !== null ? `hasta ${eur(b.max)}` : null, b.min ? `desde ${eur(b.min)}` : null, b.m2 ? `${b.m2} m² o más` : null].filter(Boolean).join(", ");
-  const ponTu = pendiente ? `<p class="hint"><b>Pon tú dentro:</b> ${esc(pendiente)}.</p>` : "";
-  const tarjeta = (nombre, etiqueta, aviso, botones, detalles) => `<article class="card portal">
-    <header><h3>${nombre}</h3>${etiqueta}</header>${aviso}
+  const ponTu = lo => lo ? `<p class="hint"><b>Pon tú dentro:</b> ${esc(lo)}.</p>` : "";
+  const dorm = b.hab && b.tipo !== "habitacion" ? `${b.hab} o más dormitorios` : "";
+  const tarjeta = (nombre, etiqueta, aviso, botones, detalles) => `<article class="card portal" data-portal="${nombre.toLowerCase()}">
+    <header><h3>${nombre}</h3>${etiqueta}</header><p class="hint visto"></p>${aviso}
     <div class="row">${botones}</div>
     <details><summary>Más sobre ${nombre}</summary><ul>${detalles.filter(Boolean).map(d => `<li>${d}</li>`).join("")}</ul></details>
   </article>`;
@@ -824,21 +879,48 @@ function pintarPortales() {
     tarjeta("Pararius", `<span class="tag es">En español</span>`,
       b.max === null && b.min ? `<p class="hint">Pon también un precio máximo para que el precio se aplique.</p>` : "",
       porZona("Pararius", z => urlPararius(b, z)),
-      [`Se abre con la zona, el precio${b.tipo === "habitacion" ? "" : ", los dormitorios"} y los metros puestos.`, unaCiudad, "Está en español con traducción automática."]) +
+      [`Se abre con la zona, el precio${b.tipo === "habitacion" ? "" : ", los dormitorios"} y los metros puestos.`, unaCiudad, "Los más nuevos salen primero.", "Está en español con traducción automática."]) +
     (b.tipo === "habitacion"
       ? `<article class="card portal"><header><h3>Funda</h3><span class="tag">Neerlandés</span></header><p class="hint">No sirve para buscar habitaciones, solo pisos enteros.</p></article>`
       : tarjeta("Funda", `<span class="tag">Neerlandés</span>`, "", boton(urlFunda(b), "Abrir Funda"),
-        ["Se abre con todas las zonas, el precio, los metros y los dormitorios puestos.", "Está en neerlandés: usa la traducción de tu navegador (Chrome: menú ⋮ › Traducir)."])) +
-    tarjeta("Kamernet", `<span class="tag">Inglés</span>`, ponTu, porZona("Kamernet", z => urlKamernet(b, z)),
-      ["Se abre con la zona y el tipo puestos. El resto está en el botón «Filters».", "Busca también en los alrededores (unos 10 km). Para acercarte a la zona, reduce «Radius».", unaCiudad, "Es el portal con más habitaciones y compañeros de piso."]) +
+        ["Se abre con todas las zonas, el precio, los metros y los dormitorios puestos, y los más nuevos primero.", "Está en neerlandés: usa la traducción de tu navegador (Chrome: menú ⋮ › Traducir)."])) +
+    (b.tipo === "habitacion" ? "" : tarjeta("Inmobiliarias", `<span class="tag">Sin intermediario</span>`,
+      `<p class="hint">Los pisos en la web de quien los alquila.</p>` + ponTu([b.max ? `hasta ${eur(b.max)}` : "", b.m2 ? `${b.m2} m² o más` : "", dorm].filter(Boolean).join(", ")),
+INMOBILIARIAS.map(([n, fn, todas]) => (todas ? sel : sel.slice(0, 1)).map(z => boton(fn(z), todas && sel.length > 1 ? `${n}: ${nombreZona(z)}` : n, "sec")).join("")).join(""),
+      ["Estas webs no dejan poner el precio en el enlace: usa sus filtros.", "ikwilhuren.nu muestra toda Holanda: escribe la ciudad en su buscador.", "NederWoon enseña también los alrededores de tu primera zona.", "NederWoon ofrece una cuenta de pago, pero dice que no es obligatoria."])) +
+    tarjeta("Kamernet", `<span class="badge warn">Escribir es de pago</span>`, ponTu([b.min ? `desde ${eur(b.min)}` : "", dorm].filter(Boolean).join(", ")), porZona("Kamernet", z => urlKamernet(b, z)),
+      ["Se abre con la zona, el tipo, el precio máximo y los metros puestos. Si tu cifra no está en su lista, usa la más cercana que no deje pisos fuera.", "Para buscar también en los alrededores, cambia «+0 km».", unaCiudad, "Mirar es gratis. Para responder a un anuncio piden una cuenta Premium.", "Es el portal con más habitaciones y compañeros de piso."]) +
     tarjeta("Rentola", `<span class="badge warn">De pago</span>`,
-      ponTu + `<p class="hint">Mirar es gratis; escribir al casero, no. <b>Cuidado:</b> la prueba de 1 € pasa sola a 39 € cada 28 días.</p>`,
+      ponTu(dorm) + `<p class="hint">Mirar es gratis; escribir al casero, no. <b>Cuidado:</b> la prueba de 1 € pasa sola a 39 € cada 28 días.</p>`,
       porZona("Rentola", z => urlRentola(b, z)),
-      ["Se abre con la zona y el tipo puestos.", unaCiudad, "Reúne anuncios de otras webs. Si te gusta un piso, busca la dirección en Google: quizá puedas escribir gratis desde el anuncio original."]) +
+      ["Se abre con la zona, el tipo, el precio y los metros puestos.", unaCiudad, "Reúne anuncios de otras webs. Si te gusta uno, guárdalo en «Mis pisos» y pulsa «Buscarlo gratis en otra web»."]) +
     tarjeta("Stekkies", `<span class="badge warn">De pago</span>`, `<p class="hint">No es un buscador: te avisa al móvil cuando sale un piso nuevo.</p>`,
       boton("https://www.stekkies.com/en/", "Abrir Stekkies"),
-      ["Cuesta 29,95 € por un mes.", "Prueba antes los avisos gratis de Pararius y Funda: en <a href=\"#ayuda\">Ayuda</a> te explicamos cómo."]);
+      ["Cuesta 29,95 € por un mes.", "En <a href=\"#ayuda\">Ayuda</a> te explicamos cómo tener casi lo mismo gratis."]);
+  pintarVistos();
 }
+
+/* Ronda: cuándo abrió cada portal por última vez, para saber cuáles le faltan hoy */
+const haceCuanto = iso => {
+  const min = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60000));
+  return min < 2 ? "ahora mismo" : min < 60 ? `hace ${min} min` : min < 1440 ? `hace ${Math.round(min / 60)} h` : min < 2880 ? "hace 1 día" : `hace ${Math.floor(min / 1440)} días`;
+};
+function pintarVistos() {
+  const ronda = $$("#portales [data-portal]").filter(t => t.dataset.portal !== "stekkies"), hoy = new Date().toDateString();
+  let hechos = 0;
+  for (const t of ronda) {
+    const v = estado.vistos[t.dataset.portal], deHoy = !!v && new Date(v).toDateString() === hoy;
+    if (deHoy) hechos++;
+    $(".visto", t).textContent = v ? `${deHoy ? "✓ " : ""}Lo abriste ${haceCuanto(v)}.` : "";
+  }
+  $("#ronda").textContent = !ronda.length ? "" : hechos === ronda.length ? "Hoy ya los has mirado todos." : hechos ? `Hoy has mirado ${hechos} de ${ronda.length}.` : "Haz una ronda cada mañana y cada tarde: los pisos vuelan.";
+}
+$("#portales").addEventListener("click", e => {
+  const t = e.target.closest("a.btn")?.closest("[data-portal]"); if (!t) return;
+  estado.vistos[t.dataset.portal] = new Date().toISOString(); guardar(); pintarVistos();
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pintarVistos(); });
+$("#btnCompartir").onclick = () => copiar(location.href.split(/[?#]/)[0] + filtrosAEnlace(estado.busqueda), "Enlace copiado. Quien lo abra verá tus filtros puestos.");
 
 function guardarBusqueda() {
   const b = estado.busqueda;
@@ -969,6 +1051,9 @@ function leerCantidades(t) {
 
 /* Lee precio, gastos, fianza, metros, dormitorios y empadronamiento de un texto pegado (NL / EN / ES) */
 function extraer(t) {
+  // Rentola pone ejemplos de búsqueda («Under 600 per month») antes del anuncio, que empieza en «1 room apartment of 56m² in …»
+  const ini = t.search(/^\d+ rooms? [a-z ]+ of \d+ ?m²/im);
+  if (ini > 0) t = t.slice(ini);
   // Si se copia la página entera, al final vienen otros anuncios con sus precios y metros
   const otros = t.search(/^[ \t]*(?:similar (?:places|properties|homes|rooms)|vergelijkbare|soortgelijke|(?:inmuebles|pisos) similares|los inmuebles más nuevos|the newest|de nieuwste)/im);
   t = t.slice(0, Math.min(20000, otros > 0 ? otros : Infinity));
@@ -996,7 +1081,7 @@ function extraer(t) {
   if (mHab) r.hab = aNum(mHab[1]);
   else {
     // En neerlandés «3 kamers» cuenta también el salón
-    const mKam = t.match(new RegExp(cifra + "kamer(?:s\\b|appartement|woning)", "iu"));
+    const mKam = t.match(new RegExp(cifra + "kamer(?:s\\b|[\\s-]?appartement|[\\s-]?woning)", "iu"));
     if (mKam && aNum(mKam[1]) >= 2) { r.hab = aNum(mKam[1]) - 1; r.kamers = aNum(mKam[1]); }
   }
   const emp = leerEmpadronamiento(t);
@@ -1039,12 +1124,22 @@ function deducirDeUrl(u) {
   let ruta = "";
   try { ruta = new URL(u).pathname.toLowerCase(); } catch { /* sin enlace */ }
   return {
-    tipo: /\/(?:room|kamer|cuarto)[-/]/.test(ruta) ? "habitacion" : /\/(?:apartment|appartement|apartamento|studio|estudio|house|huis|casa)[-/]/.test(ruta) ? "piso" : "?"
+    tipo: /\/(?:room|kamer|cuarto)[-/]/.test(ruta) ? "habitacion" : /\/(?:apartment|appartement|apartamento|flat[^/]*|studio|estudio|house|huis|casa)[-/]/.test(ruta) ? "piso" : "?"
   };
 }
 /* La calle suele ir en el enlace: …/eastonstraat, …/appartement-eastonstraat-65/80065641/ o …/eastonstraat/room-2425829 */
 function tituloDesdeUrl(u) {
   try {
+    const { hostname, pathname } = new URL(u), limpio = t => t.replace(/[-+]/g, " ").replace(/(^| )[a-z]/g, c => c.toUpperCase());
+    let m;
+    if (/(^|\.)123wonen\.nl$/.test(hostname) && (m = pathname.match(/\/([^/]+?)-\d+-\d+\/?$/))) return limpio(m[1]);
+    if (/(^|\.)ikwilhuren\.nu$/.test(hostname) && (m = pathname.match(/^\/object\/.+?-\d{4}[a-z]{2}-(\d+)-(.+)-[0-9a-f]{32}\/?$/))) return `${limpio(m[2])} ${m[1]}`;
+    if (/(^|\.)(rentola|huurportaal)\.nl$/.test(hostname)) {
+      // …/listings/mvgm-te-huur-voorbeeldstraat-12-amsterdam-p1a2b3c. Si solo dice el tipo («corridorflat-in-amsterdam») no hay calle
+      const t = (pathname.split("/").filter(Boolean).pop() || "").replace(/-p[0-9a-f]{6}$/, "").replace(/^.*te-huur-/, "")
+        .replace(new RegExp(`-(?:in-)?(?:${ZONAS.map(z => z[0]).join("|")})$`), "").replace(/-\d{4}[a-z]{2}$/, "").replace(/^(?:appartement|woning|studio|huis|kamer|apartment)-/, "");
+      return /^[a-z]*(?:flat|woning|appartement|apartment|studio|huis|kamer|room|house)$/.test(t) ? "" : limpio(t);
+    }
     const seg = new URL(u).pathname.toLowerCase().split("/").filter(Boolean).reverse()
       .find(s => /^[a-z]+(-[a-z0-9]+)*$/.test(s) && /[a-z]{4}/.test(s) && !/^(?:room|kamer|apartment|appartement|studio|house|huis)-\d+$/.test(s)) || "";
     return seg.replace(/^(?:appartement|huis|studio|kamer)-(?=.*[a-z]{4})/, "").replace(/-/g, " ").replace(/^./, c => c.toUpperCase());
@@ -1093,6 +1188,54 @@ $("#pTexto").addEventListener("input", e => {
   if (pegado) leerAnuncio();
 });
 $("#pExtraer").onclick = leerAnuncio;
+
+/* Un solo botón para todo: distingue si lo copiado es el enlace, el texto o las dos cosas */
+function ponerAnuncio(txt, url) {
+  const enlace = url || (txt.match(/https?:\/\/[^\s<>"]+/) || [""])[0], cuerpo = txt.replace(enlace, "").trim();
+  if (urlSegura(enlace) && (url || cuerpo.length < 200 || !$("#pUrl").value)) $("#pUrl").value = enlace;
+  if (cuerpo.length > 40) { $("#pTexto").value = cuerpo; largoTexto = cuerpo.length; $("#pExtraer").hidden = false; leerAnuncio(); }
+  else {
+    rellenarDeUrl();
+    $("#pExtraido").textContent = enlace ? "Enlace puesto. Para el precio y los metros, copia también el texto del anuncio y vuelve a pulsar «Pegar»." : "Lo copiado no parece un anuncio. Copia su enlace o su texto.";
+  }
+}
+$("#pPegar").onclick = async () => {
+  let t = "";
+  try { t = await navigator.clipboard.readText(); } catch { aviso("El navegador no me deja pegar. Mantén pulsado el recuadro y elige «Pegar»."); $("#pTexto").focus(); return; }
+  ponerAnuncio(t);
+};
+
+/* Favorito del navegador: con un anuncio abierto, manda su enlace y su texto a esta página dentro de «#», sin pasar por ningún servidor */
+const DESTINO = location.href.split(/[?#]/)[0];
+const CODIGO_FAVORITO = "javascript:" + encodeURIComponent(`(()=>{const t=(document.querySelector("main")||document.body).innerText.slice(0,12000);const u=${JSON.stringify(DESTINO)}+"#anadir="+encodeURIComponent(JSON.stringify({u:location.href,n:document.title,t}));window.open(u,"_blank")||(location.href=u)})()`);
+$("#favorito").href = CODIGO_FAVORITO;
+$("#favorito").onclick = e => { e.preventDefault(); aviso("Aquí no hace nada: arrástralo a tu barra de favoritos."); };
+$("#btnFavorito").onclick = () => copiar(CODIGO_FAVORITO, "Código copiado.");
+
+/* Lo que llega por el enlace: filtros (#f=), un anuncio desde el favorito (#anadir=) o desde «Compartir» en Android (?url=) */
+function recibir() {
+  const h = location.hash, q = new URLSearchParams(location.search);
+  if (h.startsWith("#f=")) {
+    const nueva = filtrosDeEnlace(h);
+    history.replaceState(null, "", DESTINO + "#buscar");
+    if (!nueva.zonas.length) return;
+    if (estado.ajustes.bienvenida && filtrosAEnlace(nueva) !== filtrosAEnlace(estado.busqueda) && !confirm("Este enlace trae otros filtros. ¿Cambiar los tuyos por estos?")) return;
+    estado.busqueda = nueva; estado.ajustes.bienvenida = true;
+    guardar(); pintarBuscador(); aviso("Filtros puestos.");
+    return;
+  }
+  let a = null;
+  if (h.startsWith("#anadir=")) { try { a = objeto(JSON.parse(decodeURIComponent(h.slice(8)))); } catch { /* enlace cortado */ } }
+  else if (q.has("url") || q.has("text")) a = { u: q.get("url") || (texto(q.get("text")).match(/https?:\/\/\S+/) || [""])[0], n: q.get("title"), t: q.get("text") };
+  else return;
+  history.replaceState(null, "", DESTINO + "#pisos");
+  if (!a) { aviso("No he podido leer el anuncio. Copia su texto y pégalo."); return; }
+  if (dlgPiso.open) { if (!puedeCerrar()) return; dlgPiso.close(); }
+  abrirForm(null);
+  ponerAnuncio(texto(a.t).slice(0, 12000), urlSegura(texto(a.u)) || "");
+  // Sin calle en el enlace, sirve el título de la página. Rentola la pone entre paréntesis: «… in Amsterdam (Voorbeeldstraat, 1000 AA …»
+  if (!$("#pTit").value) $("#pTit").value = ((texto(a.n).match(/ in [^(]+\(([^,(]+),/) || [])[1] || texto(a.n).split("|")[0]).trim().slice(0, 80);
+}
 function leerAnuncio() {
   const texto = $("#pTexto").value.trim();
   if (!texto) { $("#pExtraido").textContent = "Pega primero el texto del anuncio."; return; }
@@ -1167,6 +1310,12 @@ $("#vCerrar").onclick = $("#vListo").onclick = () => dlgVisita.close();
 dlgVisita.addEventListener("close", pintar);
 
 /* --- Lista --- */
+/* En estas webs hay que pagar para escribir; el mismo piso suele estar también en la de la inmobiliaria */
+const DE_PAGO = /(^|\.)(rentola|kamernet|huurwoningen|huurportaal|rentumo|stekkies|rentbird|huurstunt|directwonen)\.(nl|com)$/;
+function buscarGratis(p) {
+  let h = ""; try { h = new URL(p.url).hostname; } catch { return ""; }
+  return DE_PAGO.test(h) && p.titulo !== "Piso sin nombre" ? "https://www.google.com/search?q=" + encodeURIComponent(`"${p.titulo.split(",")[0].trim()}" huur ${[...h.split(".").slice(-2)].join(".").replace(/^/, "-site:")}`) : "";
+}
 function pintarPisos() {
   const n = (e) => estado.pisos.filter(p => (p.estado || "guardado") === e).length;
   const opciones = [["todos", "Todos", estado.pisos.length], ...ESTADOS.map(([v, t]) => [v, t, n(v)])];
@@ -1206,6 +1355,7 @@ function pintarPisos() {
         ${["visita", "solicitado"].includes(est) || p.visita || respondidas(p) ? `<button class="btn" style="flex:1 1 100%" type="button" data-act="preguntas">Preguntas de la visita (${respondidas(p)} de ${preguntasDe(p).length})</button>` : ""}
         <select data-act="estado" aria-label="Estado de ${esc(p.titulo)}">${ESTADOS.map(([v, t]) => `<option value="${v}" ${v === est ? "selected" : ""}>${t}</option>`).join("")}</select>
         ${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver anuncio</a>` : ""}
+        ${!cerrado(p) && buscarGratis(p) ? `<a class="btn" href="${esc(buscarGratis(p))}" target="_blank" rel="noopener noreferrer">Buscarlo gratis en otra web</a>` : ""}
         <button class="btn" type="button" data-act="editar">Editar</button>
         <button class="btn danger" type="button" data-act="borrar">Borrar</button>
       </div></article>`;
@@ -1624,7 +1774,19 @@ $("#listaPago").innerHTML =
     "Es una app de avisos: te manda al móvil o la tablet los anuncios nuevos de muchas webs.",
     "Cuesta 29,95 € por un mes. Si pagas 2 meses, 19,95 € al mes; si pagas 3, 16,65 € al mes.",
     "Dicen que devuelven el dinero si lo pides por correo en los primeros 14 días.",
-    "Pagar no te asegura un piso. Prueba primero los avisos gratuitos de Pararius y Funda."]);
+    "Pagar no te asegura un piso. Prueba primero los avisos gratuitos de Pararius y Funda."]) +
+  lista("Otros que cobran", [
+    "Rentbird: avisos como Stekkies. 29 € por un mes.",
+    "Huurwoningen.nl: 29,95 € al mes para escribir (dato de octubre de 2026).",
+    "Rentumo: prueba de 4 € que pasa a 39,99 € al mes (dato de octubre de 2026).",
+    "Kamernet: mirar es gratis; para responder piden una cuenta Premium. Mira el precio y la renovación antes de pagar."]) +
+  lista("Cómo tener casi lo mismo gratis", [
+    "<b>Avisos rápidos:</b> Hestia, por Telegram, más los avisos de Pararius y Funda. Está explicado en el apartado de avisos.",
+    "<b>Muchas webs a la vez:</b> haz la ronda en <a href=\"#buscar\">Buscar</a>. Los portales grandes se abren con tus filtros y la página recuerda cuáles has mirado hoy.",
+    "<b>Carta de presentación:</b> está en <a href=\"#mensajes\">Mensajes</a>, con tus datos puestos.",
+    "<b>Buscar con otra persona:</b> en Mis filtros, «Copiar enlace con mis filtros».",
+    "<b>Escribir al casero:</b> guarda el piso y pulsa «Buscarlo gratis en otra web». Muchas veces está también en Funda, Pararius o la inmobiliaria.",
+    "Lo que no podemos igualar: ellos revisan más de 1.000 webs cada minuto; aquí la ronda la haces tú."]);
 
 $("#listaAvisos").innerHTML =
   `<p class="hint">Los pasos exactos pueden cambiar cuando los portales actualicen su web. La idea es la misma en todos: haz tu búsqueda con filtros y guárdala.</p>` +
@@ -1634,7 +1796,7 @@ $("#listaAvisos").innerHTML =
   lista("Funda", ["Crea una cuenta gratuita.", "Haz tu búsqueda con los filtros y pulsa <b>Bewaar zoekopdracht</b> (guardar búsqueda).",
     "En la sección <b>Bewaard</b> elige si quieres avisos por correo diarios o notificaciones del móvil.",
     "La app de Funda para el móvil permite recibir notificaciones push. Funda puede limitar cuántas búsquedas guardas."]) +
-  lista("Kamernet", ["Crea una cuenta, haz la búsqueda y pulsa <b>Save Search</b>.", "Por enlace no admite precio ni metros: ponlos tú dentro del portal antes de guardarla."]) +
+  lista("Kamernet", ["Crea una cuenta, haz la búsqueda y pulsa <b>Save Search</b>.", "Desde la pestaña Buscar se abre con el precio máximo y los metros puestos: solo tienes que guardarla."]) +
   lista("Hestia", [
     "Hestia es un servicio gratuito <b>de terceros</b>: no es un portal oficial ni es de Pararius ni de Funda. Reúne anuncios de varias webs y te avisa pronto.",
     "Se usa a través de Telegram: <a href=\"https://t.me/hestia_homes_bot\" target=\"_blank\" rel=\"noopener noreferrer\">t.me/hestia_homes_bot</a>. Allí configuras ciudad, precio máximo y metros.",
@@ -1649,8 +1811,9 @@ $("#detFiltros").open = estado.busqueda.max === null; // con los filtros puestos
 pintarGlosario();
 pintarBuscador();
 pintarPerfil();
+recibir();
 ir();
-if (!estado.ajustes.bienvenida && !danado) dlgHola.showModal();
+if (!dlgPiso.open && !estado.ajustes.bienvenida && !danado) dlgHola.showModal();
 </script>
 </body>
 </html>
