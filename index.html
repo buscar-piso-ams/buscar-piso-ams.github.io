@@ -647,6 +647,8 @@ function pintarPortales() {
     <header><h3>Kamernet</h3><span class="tag">Inglés</span></header>
     <ul><li>Por enlace solo admite zona y tipo de vivienda.</li>
     ${precioKam ? `<li><b>Pon tú dentro de Kamernet:</b> ${esc(precioKam)} (botón «Filters»).</li>` : ""}
+    <li>En tablet, ponla en horizontal para ver el precio y el radio. En el móvil están en «Filters».</li>
+    <li>Busca también en los alrededores (unos 10 km). Para acercarte a la zona, reduce «Radius».</li>
     ${sel.length > 1 ? "<li>Una ciudad cada vez: hay un botón por zona.</li>" : ""}
     <li>Es el portal con más habitaciones y compañeros de piso.</li></ul>
     <div class="row">${kamBtns}</div>
