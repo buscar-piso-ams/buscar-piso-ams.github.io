@@ -243,6 +243,7 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
     <h3>Abrir en los portales</h3>
     <p class="hint" style="margin-top:-6px">Se abren en otra pestaña. Si no te gusta el resultado, ajusta los filtros dentro del portal.</p>
     <div id="portales"></div>
+    <p class="hint">¿Usas Rentola o Stekkies? Son de pago: mira lo que cuestan en <a href="#ayuda">Ayuda</a>, «Rentola y Stekkies», antes de poner tu tarjeta.</p>
   </section>
 
   <section class="view" id="v-pisos" data-title="Mis pisos" hidden>
@@ -358,6 +359,11 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
     <details class="card">
       <summary>Cómo activar avisos de anuncios nuevos</summary>
       <div id="listaAvisos"></div>
+    </details>
+
+    <details class="card" id="ayudaPago">
+      <summary>Rentola y Stekkies: qué cuestan</summary>
+      <div id="listaPago"></div>
     </details>
 
     <details class="card">
@@ -1451,6 +1457,21 @@ $("#listaEstafa").innerHTML =
     "Comprueba que la dirección existe y que quien te enseña el piso es quien lo alquila.",
     "Paga solo a un IBAN neerlandés a nombre del propietario o de la agencia, y con contrato firmado.",
     "Si tienes dudas, consulta a la <a href=\"https://www.fraudehelpdesk.nl\" target=\"_blank\" rel=\"noopener noreferrer\">Fraudehelpdesk</a> o a la policía."]);
+
+/* Precios leídos el 15-12-2026 en rentola.nl/en/terms-and-conditions y stekkies.com/en/pricing */
+$("#listaPago").innerHTML =
+  `<p class="hint">Reúnen anuncios de otras webs. Precios consultados el 15 de diciembre de 2026: compruébalos antes de pagar.</p>` +
+  `<div class="note bad"><b>Cuidado con Rentola:</b> la prueba cuesta 1 €, pero a los 14 días pasa sola a 39 € cada 28 días hasta que la canceles.</div>` +
+  lista("Rentola", [
+    "Mirar anuncios es gratis. Para contactar con el casero hay que pagar.",
+    "En Trustpilot hay muchas quejas de cobros inesperados y de anuncios que no eran reales.",
+    "Si te gusta un piso, busca la dirección en Google, Pararius o Funda: quizá puedas escribir gratis desde el anuncio original.",
+    "Si ya pusiste tu tarjeta, cancela la suscripción en tu cuenta, guarda la confirmación y revisa los cargos del banco."]) +
+  lista("Stekkies", [
+    "Es una app de avisos: te manda al móvil o la tablet los anuncios nuevos de muchas webs.",
+    "Cuesta 29,95 € por un mes. Si pagas 2 meses, 19,95 € al mes; si pagas 3, 16,65 € al mes.",
+    "Dicen que devuelven el dinero si lo pides por correo en los primeros 14 días.",
+    "Pagar no te asegura un piso. Prueba primero los avisos gratuitos de Pararius y Funda."]);
 
 $("#listaAvisos").innerHTML =
   `<p class="hint">Los pasos exactos pueden cambiar cuando los portales actualicen su web. La idea es la misma en todos: haz tu búsqueda con filtros y guárdala.</p>` +
