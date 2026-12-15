@@ -1213,6 +1213,7 @@ function pintarPisos() {
       <div class="badges">${badges.join("")}</div>
       ${p.notas ? `<p class="hint" style="margin-top:0">${esc(p.notas)}</p>` : ""}
       ${p.precio ? `<p>${p.fianza ? `Para entrar pagas <b>${eur(total + p.fianza)}</b>: primer mes y fianza de ${eur(p.fianza)}.` : "Fianza: pregunta cuánto es."}</p>` : ""}
+      <p class="hint">Empadronarse: ${{ si: "sí se puede", no: "no se puede" }[p.emp] || "pregunta si se puede"}.</p>
       ${paso ? `<p class="paso"><b>Siguiente paso</b>${esc(paso)}</p>` : ""}
       <div class="acciones">
         ${cerrado(p) ? "" : `<button class="btn${est === "guardado" ? " primary" : ""}" style="flex:1 1 100%" type="button" data-act="mensaje">Escribir mensaje</button>`}
