@@ -7,7 +7,8 @@ const portales = [
   "https://www.pararius.com/pisos/amsterdam/0-1500/1-alcobas/40m2",
   "https://www.pararius.com/pisos/amsterdam/cuarto-sitio/0-900",
   "https://www.funda.nl/zoeken/huur?selected_area=amsterdam&price=0-1500",
-  ...["apartment", "room", "properties"].map(t => `https://kamernet.nl/en/for-rent/${t}-amsterdam`)
+  ...["apartment", "room", "properties"].map(t => `https://kamernet.nl/en/for-rent/${t}-amsterdam`),
+  ...["apartment/", "room/", ""].map(t => `https://rentola.nl/en/rent/${t}amsterdam`)
 ];
 const enlaces = new Set([...[...html.matchAll(/href=\\?"(https:\/\/[^"\\$]+)/g)].map(m => m[1]), ...portales]);
 let rotos = 0;

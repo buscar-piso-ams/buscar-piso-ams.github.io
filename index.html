@@ -125,9 +125,6 @@ legend{font-weight:600;padding:0;margin-bottom:8px}
 .paso b{display:block;font-size:.82rem;color:var(--ink-2)}
 #cardMensaje,#detPerfil{scroll-margin-top:84px}#cardMensaje:focus{outline:none}
 .enviado{background:var(--surface-2);border-radius:var(--r-sm);padding:12px;margin:0 0 14px}.enviado .btn{text-decoration:none}
-.legal{margin:0 0 10px}.legal summary{color:var(--blue);font-size:.95rem}
-.legal ul{list-style:none;margin:0;padding:0}.legal li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.95rem}
-.legal li b{flex:0 0 1.2em;text-align:center}.legal .l-ok b{color:var(--ok)}.legal .l-no b{color:var(--bad)}.legal .l-warn b{color:var(--accent)}
 .vacio{text-align:center;color:var(--ink-2);padding:28px 12px}
 
 /* Comparador */
@@ -255,7 +252,6 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
     <h3>Abrir en los portales</h3>
     <p class="hint" style="margin-top:-6px">Se abren en otra pestaña. Si no te gusta el resultado, ajusta los filtros dentro del portal.</p>
     <div id="portales"></div>
-    <p class="hint">¿Usas Rentola o Stekkies? Son de pago: mira lo que cuestan en <a href="#ayuda">Ayuda</a>, «Rentola y Stekkies», antes de poner tu tarjeta.</p>
   </section>
 
   <section class="view" id="v-pisos" data-title="Mis pisos" hidden>
@@ -293,51 +289,57 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
 
   <section class="view" id="v-mensajes" data-title="Mensajes" hidden>
     <h2>Mensajes</h2>
-    <p class="lead">Mensajes listos para copiar y pegar. Rápido es mejor: los buenos anuncios se llenan en horas.</p>
+    <p class="lead">Aquí tienes escrito el mensaje para pedir la visita de un piso. Solo tienes que copiarlo y pegarlo en el anuncio.</p>
 
     <div class="card">
+      <h3>1. ¿Para qué piso es?</h3>
+      <div class="field"><label for="mPiso" class="sr">Piso</label><select id="mPiso"></select></div>
       <fieldset class="seg" aria-label="Para quién es el mensaje" style="grid-template-columns:1fr 1fr">
-        <legend>¿A quién escribes?</legend>
+        <legend>¿Quién lo alquila?</legend>
         <label><input type="radio" name="msgTipo" value="agencia" checked><span>Agencia o propietario</span></label>
         <label><input type="radio" name="msgTipo" value="companeros"><span>Compañeros de piso</span></label>
       </fieldset>
       <fieldset class="seg" aria-label="Idioma del mensaje" style="grid-template-columns:1fr 1fr;margin-bottom:0">
-        <legend>Idioma</legend>
+        <legend>Idioma del mensaje</legend>
         <label><input type="radio" name="msgLang" value="nl" checked><span>Neerlandés</span></label>
         <label><input type="radio" name="msgLang" value="en"><span>Inglés</span></label>
       </fieldset>
     </div>
 
     <details class="card" id="detPerfil">
-      <summary>Mis datos para los mensajes</summary>
-      <p class="hint">Se guardan solo en este dispositivo y se usan para rellenar el mensaje.</p>
+      <summary>2. Tus datos (solo la primera vez)</summary>
+      <p class="hint">El casero recibe muchos mensajes y quiere saber quién eres, si puedes pagar y cuándo entras. Con esto el mensaje se rellena solo. Se guarda solo en este dispositivo.</p>
       <div class="field"><label for="mNombre">Mi nombre</label><input id="mNombre" type="text" autocomplete="off" placeholder="Nombre y apellido"></div>
-      <div class="field"><label for="mTrabajo">Mi trabajo<span class="hint">Escríbelo en inglés, por ejemplo «nurse» o «software engineer».</span></label><input id="mTrabajo" type="text" autocomplete="off"></div>
+      <div class="field"><label for="mTrabajo">Mi trabajo<span class="hint">En inglés, por ejemplo «nurse» o «software engineer».</span></label><input id="mTrabajo" type="text" autocomplete="off"></div>
       <div class="grid2">
-        <div class="field"><label for="mContrato">Contrato</label>
-          <select id="mContrato"><option value="">No indicar</option><option value="fijo">Indefinido</option><option value="temporal">Temporal</option><option value="autonomo">Autónomo</option></select></div>
-        <div class="field"><label for="mPersonas">Personas</label>
-          <select id="mPersonas"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
         <div class="field"><span class="lbl">Ingresos al mes</span><button class="btn" type="button" data-ajustes data-ingresos style="width:100%;padding:10px 4px;font-size:.92rem"></button></div>
         <div class="field"><label for="mEntrada">Quiero entrar el</label><input id="mEntrada" type="date"></div>
       </div>
-      <div class="field" id="campoIngOtro" hidden><label for="mIngOtro">Ingresos de quien paga contigo<span class="hint">Brutos al mes, sumados si son varios. Déjalo vacío si solo pagas tú.</span></label><div class="money"><span>€</span><input id="mIngOtro" type="number" inputmode="numeric" min="0" step="50"></div></div>
-      <div class="field" style="margin-bottom:0"><label for="mSobre">Sobre mí (para compañeros)<span class="hint">Una o dos frases en inglés: horarios, aficiones, cómo eres en casa. Se copia tal cual en ambos idiomas.</span></label>
+      <div class="field" id="campoSobre" hidden><label for="mSobre">Sobre mí<span class="hint">Una o dos frases en inglés: horarios, aficiones, cómo eres en casa.</span></label>
         <textarea id="mSobre" rows="3"></textarea></div>
+      <details><summary>Más datos (opcional)</summary>
+        <div class="grid2" style="margin-top:10px">
+          <div class="field"><label for="mContrato">Contrato de trabajo</label>
+            <select id="mContrato"><option value="">No indicar</option><option value="fijo">Indefinido</option><option value="temporal">Temporal</option><option value="autonomo">Autónomo</option></select></div>
+          <div class="field"><label for="mPersonas">¿Cuántos vais a vivir?</label>
+            <select id="mPersonas"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+        </div>
+        <div class="field" id="campoIngOtro" hidden><label for="mIngOtro">Ingresos de quien paga contigo<span class="hint">Brutos al mes, sumados si son varios. Déjalo vacío si solo pagas tú.</span></label><div class="money"><span>€</span><input id="mIngOtro" type="number" inputmode="numeric" min="0" step="50"></div></div>
+      </details>
     </details>
 
     <div class="card" id="cardMensaje" tabindex="-1" aria-label="Tu mensaje">
-      <div class="field"><label for="mPiso">Piso al que respondes<span class="hint">Opcional: añade la dirección, el enlace y comprueba tus ingresos.</span></label>
-        <select id="mPiso"></select></div>
+      <h3>3. Copia el mensaje</h3>
       <p class="warn" id="mFaltan" hidden></p>
-      <div class="field"><label for="mAsunto">Asunto</label>
-        <input id="mAsunto" type="text" readonly>
-        <button class="btn" type="button" id="mCopiarAsunto" style="margin-top:8px;width:100%">Copiar asunto</button></div>
-      <div class="field"><label for="mCuerpo">Mensaje<span class="hint">Puedes retocarlo. Si cambias algún dato o idioma, se vuelve a generar.</span></label>
-        <textarea id="mCuerpo" rows="16"></textarea>
+      <div class="field"><label for="mCuerpo" class="sr">Mensaje</label>
+        <textarea id="mCuerpo" rows="10"></textarea>
+        <span class="hint">Puedes retocarlo antes de copiarlo.</span>
         <button class="btn primary" type="button" id="mCopiar" style="margin-top:8px;width:100%">Copiar mensaje</button></div>
       <div class="enviado" id="mEnviado" role="status" hidden></div>
-      <details><summary>¿Qué dice? (en español)</summary><pre id="mEs" class="gloss"></pre></details>
+      <details><summary>¿Qué dice? Leerlo en español</summary><pre id="mEs" class="gloss"></pre></details>
+      <details><summary>Asunto (solo si escribes por correo)</summary>
+        <label for="mAsunto" class="sr">Asunto</label><input id="mAsunto" type="text" readonly>
+        <button class="btn" type="button" id="mCopiarAsunto" style="margin-top:8px;width:100%">Copiar asunto</button></details>
     </div>
     <p class="hint">Consejo: no envíes pasaporte, contrato ni dinero antes de ver el piso. Lo explicamos en Ayuda.</p>
   </section>
@@ -359,8 +361,19 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
       <ul class="checklist" id="listaDocs"></ul>
     </details>
 
+    <details class="card" id="ayudaEmp">
+      <summary>Empadronarse: qué es y por qué importa</summary>
+      <ul class="bul">
+        <li>Es registrarte en el ayuntamiento con la dirección donde vives. En neerlandés, <span lang="nl">inschrijving</span> (BRP).</li>
+        <li>Si vas a vivir allí más de 4 meses, es obligatorio. Pide la cita en el ayuntamiento cuanto antes.</li>
+        <li>Al registrarte recibes el <b>BSN</b>, tu número personal. Lo piden para trabajar, para el seguro médico y, normalmente, para el banco.</li>
+        <li>Algunos caseros no dejan registrarse en su casa. Si vas a quedarte a vivir, busca un piso donde sí puedas.</li>
+        <li>El mensaje ya lo pregunta por ti. Busca en el anuncio <span lang="nl">«inschrijving mogelijk»</span> o «registration possible»: significa que sí.</li>
+      </ul>
+    </details>
+
     <details class="card" id="ayudaLegal">
-      <summary>Precio legal y permiso municipal</summary>
+      <summary>Fianza, precio legal y permiso</summary>
       <div id="listaLegal"></div>
     </details>
 
@@ -495,8 +508,6 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
         <div class="field"><label for="pM2">Metros (m²)</label><input id="pM2" type="number" inputmode="numeric" min="0"></div>
         <div class="field"><label for="pHab">Dormitorios</label><input id="pHab" type="number" inputmode="numeric" min="0" max="20"></div>
       </div>
-      <div class="field"><label for="pEmp">¿Permite empadronarse?<span class="hint">Inschrijving en el ayuntamiento (BRP). Pregúntalo siempre antes de la visita.</span></label>
-        <select id="pEmp"><option value="?">Sin confirmar</option><option value="si">Sí, permite</option><option value="no">No permite</option></select></div>
       <details id="pMas">
       <summary>Más detalles: gastos, fianza, visita, notas…</summary>
       <div class="grid2" style="margin-top:10px">
@@ -504,14 +515,10 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
         <div class="field"><label for="pFianza">Fianza<span class="hint">Borg</span></label><div class="money"><span>€</span><input id="pFianza" type="number" inputmode="decimal" min="0" step="50"></div></div>
         <div class="field"><label for="pEstado">Estado</label><select id="pEstado"></select></div>
         <div class="field"><label for="pTipo">Tipo</label><select id="pTipo"><option value="?">Sin indicar</option><option value="piso">Piso entero o estudio</option><option value="habitacion">Habitación</option></select></div>
-        <div class="field"><label for="pMuni">Municipio</label><select id="pMuni"><option value="?">Sin indicar</option><option value="ams">Ámsterdam o Weesp</option><option value="otro">Otro</option></select></div>
       </div>
       <div class="field"><label for="pVisita">Día y hora de la visita<span class="hint">Déjalo vacío si aún no tienes cita.</span></label><input id="pVisita" type="datetime-local"></div>
-      <div class="grid2">
-        <div class="field"><label for="pPuntos">Puntos<span class="hint">WWS. Pídelos al casero.</span></label><input id="pPuntos" type="number" inputmode="numeric" min="0" max="999"></div>
-        <div class="field"><label for="pMax">Máximo legal<span class="hint">Maximale huurprijs</span></label><div class="money"><span>€</span><input id="pMax" type="number" inputmode="decimal" min="0" step="10"></div></div>
-      </div>
-      <p class="hint" style="margin:-4px 0 14px">Los puntos y el máximo legal sirven para saber si el precio es legal. Lo explicamos en Ayuda.</p>
+      <div class="field"><label for="pEmp">¿Te puedes empadronar?<span class="hint">Registrarte en esa dirección en el ayuntamiento. Lo explicamos en Ayuda.</span></label>
+        <select id="pEmp"><option value="?">No lo sé</option><option value="si">Sí</option><option value="no">No</option></select></div>
       <div class="field"><label for="pNotas">Notas</label><textarea id="pNotas" rows="3" placeholder="Contacto, dudas…"></textarea></div>
       </details>
     </div>
@@ -582,9 +589,8 @@ function normalizar(d) {
       return {
         id, creado: texto(p.creado), titulo: texto(p.titulo) || "Piso sin nombre", url: urlSegura(texto(p.url)) || "",
         precio: numero(p.precio), gastos: numero(p.gastos), fianza: numero(p.fianza), m2: numero(p.m2), hab: numero(p.hab),
-        puntos: numero(p.puntos), maxLegal: numero(p.maxLegal),
         // Los pisos guardados antes de existir estos campos se deducen del enlace
-        tipo: unoDe(p.tipo, ["piso", "habitacion", "?"], deducirDeUrl(texto(p.url)).tipo), muni: unoDe(p.muni, ["ams", "otro", "?"], deducirDeUrl(texto(p.url)).muni),
+        tipo: unoDe(p.tipo, ["piso", "habitacion", "?"], deducirDeUrl(texto(p.url)).tipo),
         estado: unoDe(p.estado, ESTADOS.map(e => e[0]), "guardado"), emp: unoDe(p.emp, ["si", "no", "?"], "?"), notas: texto(p.notas),
         contactado: fechaValida(texto(p.contactado)), visita: fechaValida(texto(p.visita)),
         respuestas: Object.fromEntries(PREGUNTAS.map(([k]) => [k, objeto(objeto(p.respuestas)[k])]).filter(([, v]) => v.ok === true || texto(v.nota)).map(([k, v]) => [k, { ok: v.ok === true, nota: texto(v.nota) }]))
@@ -767,6 +773,10 @@ function urlKamernet(b, zona) {
   return `https://kamernet.nl/en/for-rent/${tipo}-${zona}`;
 }
 
+function urlRentola(b, zona) {
+  return `https://rentola.nl/en/rent/${{ piso: "apartment/", habitacion: "room/", ambos: "" }[b.tipo]}${zona}`;
+}
+
 const leerBusqueda = () => estado.busqueda;
 
 function pintarBuscador() {
@@ -824,6 +834,24 @@ function pintarPortales() {
     ${sel.length > 1 ? "<li>Una ciudad cada vez: hay un botón por zona.</li>" : ""}
     <li>Es el portal con más habitaciones y compañeros de piso.</li></ul>
     <div class="row">${kamBtns}</div>
+  </article>
+
+  <h3 style="margin-top:22px">De pago</h3>
+  <p class="hint">Reúnen anuncios de otras webs. Empieza por las tres de arriba: ahí puedes buscar gratis.</p>
+  <article class="card portal">
+    <header><h3>Rentola</h3><span class="badge warn">De pago</span></header>
+    <ul><li>Mirar es gratis. Para escribir al casero hay que pagar.</li>
+    <li><b>Cuidado:</b> la prueba cuesta 1 €, pero a los 14 días pasa sola a 39 € cada 28 días.</li>
+    <li>Por enlace solo admite zona y tipo: el precio ponlo tú dentro.</li>
+    <li>Si te gusta un piso, busca la dirección en Google: quizá esté gratis en otra web.</li></ul>
+    <div class="row">${sel.map(z => `<a class="btn sec" href="${esc(urlRentola(b, z))}" target="_blank" rel="noopener noreferrer">Mirar ${sel.length > 1 ? esc(nombreZona(z)) : "en Rentola"}</a>`).join("")}</div>
+  </article>
+
+  <article class="card portal">
+    <header><h3>Stekkies</h3><span class="badge warn">De pago</span></header>
+    <ul><li>No es para buscar: te avisa al móvil cuando sale un anuncio nuevo.</li>
+    <li>Cuesta 29,95 € por un mes. Prueba antes los avisos gratis de Pararius y Funda (en <a href="#ayuda">Ayuda</a>).</li></ul>
+    <div class="row"><a class="btn sec" href="https://www.stekkies.com/en/" target="_blank" rel="noopener noreferrer">Ver Stekkies</a></div>
   </article>`;
 }
 
@@ -847,7 +875,6 @@ const PREGUNTAS = [
   ["alquiler", "¿Cuál es el alquiler exacto y qué incluye? (gas, agua, luz, internet)"],
   ["gastos", "¿Cuánto son los gastos de servicio (servicekosten) y qué cubren?"],
   ["fianza", "¿Cuánto es la fianza (borg) y cuándo se devuelve?"],
-  ["puntos", "¿Cuántos puntos (WWS) tiene? Pide la puntuación por escrito."],
   ["empadronar", "¿Me puedo empadronar aquí? (inschrijving BRP)"],
   ["contrato", "¿El contrato es temporal o indefinido? ¿Con cuánto preaviso puedo irme?"],
   ["entrada", "¿Desde cuándo está libre?"],
@@ -884,8 +911,7 @@ function siguientePaso(p) {
     if (n >= 3) return `Sin respuesta desde hace ${n} días. Escribe otra vez o descártalo.`;
     return `Espera la respuesta: escribiste ${["hoy", "ayer", "hace 2 días"][n]}.`;
   }
-  if (p.emp === "no") return "No permite empadronarse. Piénsalo bien antes de escribir.";
-  return p.emp === "si" ? "Escribe cuanto antes para pedir una visita." : "Escribe cuanto antes para pedir una visita y pregunta si puedes empadronarte.";
+  return "Escribe cuanto antes para pedir una visita.";
 }
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let filtroPisos = "todos";
@@ -988,8 +1014,6 @@ function extraer(t) {
     const mKam = t.match(new RegExp(cifra + "kamer(?:s\\b|appartement|woning)", "iu"));
     if (mKam && aNum(mKam[1]) >= 2) { r.hab = aNum(mKam[1]) - 1; r.kamers = aNum(mKam[1]); }
   }
-  const mPuntos = t.match(/(?:^|[^\d.,])(\d{2,3})\s{0,3}(?:wws[\s-]?)?(?:punten|points|puntos)\b/i);
-  if (mPuntos && +mPuntos[1] >= 40) r.puntos = +mPuntos[1];
   const emp = leerEmpadronamiento(t);
   if (emp) r.emp = emp;
   return r;
@@ -1029,10 +1053,8 @@ function claveUrl(u) {
 function deducirDeUrl(u) {
   let ruta = "";
   try { ruta = new URL(u).pathname.toLowerCase(); } catch { /* sin enlace */ }
-  const lugar = (ruta.match(/[/-](amsterdam|weesp|amstelveen|diemen|zaandam|haarlem|hoofddorp|purmerend|almere)(?=[/-]|$)/) || [])[1];
   return {
-    tipo: /\/(?:room|kamer|cuarto)[-/]/.test(ruta) ? "habitacion" : /\/(?:apartment|appartement|apartamento|studio|estudio|house|huis|casa)[-/]/.test(ruta) ? "piso" : "?",
-    muni: !lugar ? "?" : lugar === "amsterdam" || lugar === "weesp" ? "ams" : "otro"
+    tipo: /\/(?:room|kamer|cuarto)[-/]/.test(ruta) ? "habitacion" : /\/(?:apartment|appartement|apartamento|studio|estudio|house|huis|casa)[-/]/.test(ruta) ? "piso" : "?"
   };
 }
 /* La calle suele ir en el enlace: …/eastonstraat, …/appartement-eastonstraat-65/80065641/ o …/eastonstraat/room-2425829 */
@@ -1056,7 +1078,7 @@ function abrirForm(p) {
   $("#pUrl").value = p?.url || ""; $("#pTexto").value = ""; $("#pExtraido").textContent = "";
   $("#pTit").value = p?.titulo || "";
   $("#pPrecio").value = p?.precio ?? ""; $("#pGastos").value = p?.gastos ?? ""; $("#pFianza").value = p?.fianza ?? "";
-  $("#pTipo").value = p?.tipo || "?"; $("#pMuni").value = p?.muni || "?"; $("#pPuntos").value = p?.puntos ?? ""; $("#pMax").value = p?.maxLegal ?? "";
+  $("#pTipo").value = p?.tipo || "?";
   $("#pM2").value = p?.m2 ?? ""; $("#pHab").value = p?.hab ?? "";
   $("#pEstado").value = p?.estado || "guardado"; $("#pEmp").value = p?.emp || "?";
   $("#pNotas").value = p?.notas || ""; $("#pVisita").value = p?.visita || "";
@@ -1069,11 +1091,11 @@ $("#pCerrar").onclick = $("#pCancelar").onclick = () => { if (puedeCerrar()) dlg
 // Escape o gesto «atrás». Tocar fuera no cierra: en el móvil es fácil hacerlo sin querer
 dlgPiso.addEventListener("cancel", e => { if (!puedeCerrar()) e.preventDefault(); });
 
-/* Tipo y municipio según el enlace, sin tocar lo que ya esté elegido */
+/* Nombre y tipo según el enlace, sin tocar lo que ya esté elegido */
 function rellenarDeUrl() {
   const d = deducirDeUrl($("#pUrl").value.trim()), t = tituloDesdeUrl($("#pUrl").value.trim()), tit = $("#pTit");
   if (t && (!tit.value.trim() || tit.value === autorrelleno.pTit)) tit.value = autorrelleno.pTit = t;
-  for (const [id, v] of [["pTipo", d.tipo], ["pMuni", d.muni]]) if (v !== "?" && $("#" + id).value === "?") $("#" + id).value = autorrelleno[id] = v;
+  if (d.tipo !== "?" && $("#pTipo").value === "?") $("#pTipo").value = autorrelleno.pTipo = d.tipo;
 }
 $("#pUrl").addEventListener("change", rellenarDeUrl);
 // Con cita apuntada, el estado pasa solo a «Visita»
@@ -1090,12 +1112,12 @@ function leerAnuncio() {
   const texto = $("#pTexto").value.trim();
   if (!texto) { $("#pExtraido").textContent = "Pega primero el texto del anuncio."; return; }
   // Lo que puso la lectura anterior y nadie ha tocado se vacía: no debe mezclarse con este anuncio
-  for (const [id, v] of Object.entries(autorrelleno)) if ($("#" + id).value === v) $("#" + id).value = ["pEmp", "pTipo", "pMuni"].includes(id) ? "?" : "";
+  for (const [id, v] of Object.entries(autorrelleno)) if ($("#" + id).value === v) $("#" + id).value = ["pEmp", "pTipo"].includes(id) ? "?" : "";
   autorrelleno = {};
   rellenarDeUrl();
   const r = extraer(texto);
   let notaKamers = "";
-  const campos = [["precio", "pPrecio", "precio"], ["gastos", "pGastos", "gastos"], ["fianza", "pFianza", "fianza"], ["m2", "pM2", "metros"], ["hab", "pHab", "dormitorios"], ["puntos", "pPuntos", "puntos"]];
+  const campos = [["precio", "pPrecio", "precio"], ["gastos", "pGastos", "gastos"], ["fianza", "pFianza", "fianza"], ["m2", "pM2", "metros"], ["hab", "pHab", "dormitorios"]];
   const hallados = [], faltan = [];
   if (r.kamers) notaKamers = `«${r.kamers} kamers» cuenta el salón: he puesto ${r.hab} ${r.hab === 1 ? "dormitorio" : "dormitorios"}. `;
   for (const [k, id, nombre] of campos) {
@@ -1121,7 +1143,7 @@ $("#formPiso").addEventListener("submit", e => {
   const datos = {
     titulo, url: url || "", precio: numOrNull($("#pPrecio").value), gastos: numOrNull($("#pGastos").value),
     fianza: numOrNull($("#pFianza").value), m2: numOrNull($("#pM2").value), hab: numOrNull($("#pHab").value),
-    tipo: $("#pTipo").value, muni: $("#pMuni").value, puntos: numOrNull($("#pPuntos").value), maxLegal: numOrNull($("#pMax").value) || null,
+    tipo: $("#pTipo").value,
     emp: $("#pEmp").value, notas: $("#pNotas").value.trim(), visita: $("#pVisita").value
   };
   const nuevoEstado = $("#pEstado").value;
@@ -1177,16 +1199,12 @@ function pintarPisos() {
     const url = p.url && urlSegura(p.url);
     const total = (p.precio ?? 0) + (p.gastos ?? 0);
     const badges = [];
-    if (p.emp === "si") badges.push(`<span class="badge ok">Permite empadronarse</span>`);
-    else if (p.emp === "no") badges.push(`<span class="badge no">No permite empadronarse</span>`);
-    else badges.push(`<span class="badge warn">Empadronamiento sin confirmar</span>`);
     if (pres && p.precio && p.precio + (p.gastos || 0) > pres) badges.push(`<span class="badge no">Por encima de tu presupuesto</span>`);
-    badges.push(avisoFianza(p), etiquetasLegales(p));
     const paso = siguientePaso(p);
     const datos = [
       p.m2 ? `${p.m2} m²` : null, p.hab !== null && p.hab !== undefined ? `${p.hab} dorm.` : null,
       p.m2 && p.precio ? `${eur(Math.round(p.precio / p.m2))}/m²` : null,
-      p.gastos ? `+ ${eur(p.gastos)} gastos` : null, p.fianza ? `fianza ${eur(p.fianza)}` : null
+      p.gastos ? `+ ${eur(p.gastos)} gastos` : null
     ].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("");
     return `<article class="card piso ${est === "descartado" ? "descartado" : ""}" data-id="${esc(p.id)}">
       <h3>${esc(p.titulo)}</h3>
@@ -1194,7 +1212,7 @@ function pintarPisos() {
       <div class="datos">${datos}</div>
       <div class="badges">${badges.join("")}</div>
       ${p.notas ? `<p class="hint" style="margin-top:0">${esc(p.notas)}</p>` : ""}
-      ${detalleLegal(p)}
+      ${p.precio ? `<p>${p.fianza ? `Para entrar pagas <b>${eur(total + p.fianza)}</b>: primer mes y fianza de ${eur(p.fianza)}.` : "Fianza: pregunta cuánto es."}</p>` : ""}
       ${paso ? `<p class="paso"><b>Siguiente paso</b>${esc(paso)}</p>` : ""}
       <div class="acciones">
         ${cerrado(p) ? "" : `<button class="btn${est === "guardado" ? " primary" : ""}" style="flex:1 1 100%" type="button" data-act="mensaje">Escribir mensaje</button>`}
@@ -1227,77 +1245,13 @@ $("#v-pisos").addEventListener("change", e => {
 /* ---------- Comparador ---------- */
 let cmpOrden = "total", cmpDescartados = false;
 
-/* ---------- Precio legal y permiso municipal ----------
+/* ---------- Límites legales (solo se usan en Ayuda) ----------
    Cifras oficiales; hay que añadir una línea cada año.
    Alquiler: volkshuisvestingnederland.nl › Maximale huurprijsgrenzen (social: 143 puntos, medio: 186 puntos).
    Permiso: amsterdam.nl/huisvestingsvergunning-aanvragen (consultado el 15-12-2026; ingresos anuales del hogar). */
 const LIMITES = { 2026: { social: 932.93, medio: 1228.07 }, 2027: { social: 959.71, medio: 1263.32 } };
 const PERMISO = { social: 60105, uno: 85005, varios: 93531 };
 const eurExacto = n => "€" + Number(n).toLocaleString("es-ES", { useGrouping: "always", minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const masMil = n => eur(Math.round(n / 100) * 100);
-
-/* Devuelve avisos { nivel: ok|warn|no|nd, corto (etiqueta, opcional), texto } */
-function analizarLegal(p) {
-  if (!p.precio) return [];
-  const a = [];
-  // Cuenta el año en que empieza el contrato
-  const anios = Object.keys(LIMITES).map(Number), pedido = (fechaEntrada(estado.perfil.entrada) || new Date()).getFullYear();
-  const anio = Math.min(Math.max(pedido, anios[0]), anios[anios.length - 1]), lim = LIMITES[anio];
-  const cifras = pedido > anio ? `las últimas cifras que tengo, de ${anio}` : `cifras de ${anio}`;
-  const habitacion = p.tipo === "habitacion", piso = p.tipo === "piso";
-
-  // Precio
-  if (p.maxLegal) {
-    if (p.precio > p.maxLegal) a.push({ nivel: "no", corto: "Por encima del máximo legal", texto: `Pagarías ${eurExacto(p.precio - p.maxLegal)} al mes más que el máximo legal que has apuntado (${eurExacto(p.maxLegal)}). Pide que te lo justifiquen o consulta a la Huurcommissie.` });
-    else a.push({ nivel: "ok", texto: `El alquiler no pasa del máximo legal que has apuntado (${eurExacto(p.maxLegal)}).` });
-  } else if (p.puntos && !habitacion) {
-    const tope = p.puntos <= 143 ? lim.social : p.puntos <= 186 ? lim.medio : null;
-    if (!tope) a.push({ nivel: "nd", texto: `Con ${p.puntos} puntos es alquiler libre: no hay un máximo por puntos.` });
-    else if (p.precio > tope) a.push({ nivel: "no", corto: "Parece por encima del máximo legal", texto: `Con ${p.puntos} puntos el alquiler base no debería pasar de ${eurExacto(tope)} (${cifras}), salvo recargos como obra nueva o edificio protegido. Calcula el máximo exacto antes de firmar.` });
-    else a.push({ nivel: "warn", texto: `Con ${p.puntos} puntos el precio está regulado y el máximo exacto puede ser más bajo que este alquiler. Calcúlalo y apúntalo en «Máximo legal».` });
-  } else if (habitacion) a.push({ nivel: "nd", texto: "Las habitaciones también tienen un máximo legal según sus puntos. Calcúlalo y apúntalo en «Máximo legal»." });
-  else a.push({ nivel: "nd", texto: `Pide los puntos (puntentelling): con 186 o menos, el alquiler base tiene un máximo legal de ${eurExacto(lim.medio)} o menos (${cifras}).` });
-
-  // Permiso: solo viviendas independientes
-  if (habitacion) a.push({ nivel: "ok", texto: "En Ámsterdam, alquilar una habitación no necesita permiso municipal." });
-  else if (p.muni === "otro") a.push({ nivel: "nd", texto: "Algunos ayuntamientos piden un permiso para alquilar (huisvestingsvergunning). Pregunta en el de este municipio." });
-  else {
-    const regulado = p.precio <= lim.medio || (p.puntos && p.puntos <= 186);
-    if (!regulado) { if (!p.puntos) a.push({ nivel: "nd", texto: "Si el piso está en Ámsterdam y tiene 186 puntos o menos, necesitarás permiso municipal aunque el alquiler sea más alto." }); }
-    else if (p.muni === "ams" && piso) {
-      a.push({ nivel: "warn", corto: "Necesita permiso municipal", texto: "Para vivir aquí necesitas un permiso del Ayuntamiento (huisvestingsvergunning). Confírmalo con el casero antes de firmar." });
-      const social = p.precio <= lim.social, varios = +estado.perfil.personas > 1;
-      const tope = social ? PERMISO.social : varios ? PERMISO.varios : PERMISO.uno, mes = ingresosTotales();
-      const quien = social ? "para alquiler social, sumando a todo el hogar" : varios ? "para un hogar de 2 o más personas" : "para 1 persona";
-      const base = `El límite es de ${eur(tope)} brutos al año ${quien} (dato de 2026)`;
-      // Al año entran 12 pagas y la paga de vacaciones, normalmente el 8 %
-      if (!mes) a.push({ nivel: "nd", texto: base + ". Escribe tus ingresos en Ajustes para ver si lo cumples." });
-      else if (mes * 12 > tope) a.push({ nivel: "no", corto: "Superas los ingresos para el permiso", texto: `${base} y tú ganas unos ${masMil(mes * 12)}, sin contar la paga de vacaciones. Pregunta al Ayuntamiento antes de seguir.` });
-      else if (mes * 12 * 1.08 > tope) a.push({ nivel: "warn", corto: "Cerca del límite de ingresos", texto: `${base} y tú, con la paga de vacaciones, rondas los ${masMil(mes * 12 * 1.08)}. Pregunta al Ayuntamiento antes de seguir.` });
-      else a.push({ nivel: "ok", texto: `${base} y tú, con la paga de vacaciones, ganas unos ${masMil(mes * 12 * 1.08)}.` });
-    } else a.push({ nivel: "warn", corto: "Puede necesitar permiso municipal", texto: "Si es un piso entero en Ámsterdam o Weesp, con este alquiler necesitas permiso municipal. Indica el tipo y el municipio en «Editar»." });
-  }
-  return a;
-}
-const etiquetasLegales = p => analizarLegal(p).filter(x => x.corto).map(x => `<span class="badge ${x.nivel}">${x.corto}</span>`).join("");
-function detalleLegal(p) {
-  const a = analizarLegal(p);
-  if (!a.length) return "";
-  const marca = { ok: ["✓", "Bien"], warn: ["!", "Atención"], no: ["✗", "Problema"], nd: ["?", "Por saber"] };
-  return `<details class="legal"><summary>Precio legal y permiso</summary><ul>${a.map(x => `<li class="l-${x.nivel}"><b aria-hidden="true">${marca[x.nivel][0]}</b><span><span class="sr">${marca[x.nivel][1]}: </span>${esc(x.texto)}</span></li>`).join("")}</ul>
-    <p class="hint"><a href="https://www.huurcommissie.nl/support/huurprijscheck" target="_blank" rel="noopener noreferrer">Calcular el máximo legal</a> (calculadora oficial, también en inglés)</p></details>`;
-}
-
-/* Máximo legal en contratos desde el 1-7-2023: 2 meses de alquiler base (Wet goed verhuurderschap) */
-const avisoFianza = p => (p.precio && p.fianza > p.precio * 2 ? `<span class="badge no">Fianza ilegal: el máximo son 2 meses (${eur(p.precio * 2)})</span>` : "");
-
-/* Motivos para no quedarse un piso por barato que sea */
-const problemasGraves = p => [
-  p.emp === "no" ? "no permite empadronarse" : null,
-  p.precio && p.fianza > p.precio * 2 ? "la fianza supera el máximo legal" : null,
-  ...analizarLegal(p).filter(x => x.nivel === "no").map(x => x.corto.charAt(0).toLowerCase() + x.corto.slice(1))
-].filter(Boolean);
-
 /* Cálculo de un piso. mult = veces el alquiler que suelen pedir; ingresos = brutos mensuales de ella */
 function calcular(p, mult, ingresos) {
   const gastos = p.gastos || 0;
@@ -1333,20 +1287,18 @@ function pintarComparar() {
   else datos.sort((a, b) => (b.p.creado || "").localeCompare(a.p.creado || ""));
 
   const pres = estado.ajustes.presupuesto;
-  const suma = ingresos && ingresos !== propios ? `<p class="hint">Cuento ${eur(ingresos)} al mes: tus ingresos y los de quien paga contigo (en Mensajes › Mis datos).</p>` : "";
+  const suma = ingresos && ingresos !== propios ? `<p class="hint">Cuento ${eur(ingresos)} al mes: tus ingresos y los de quien paga contigo (en Mensajes › Tus datos).</p>` : "";
   const aviso0 = ingresos ? suma : `<div class="card warn">Añade tus ingresos para ver si cumples lo que piden.</div>`;
-  const tarjeta = ({ p, c, graves }) => {
+  const tarjeta = ({ p, c }) => {
     let ing;
     if (c.cumple === null) ing = `<div class="estado-ing nd">Pedirán unos ${eur(c.minIng)} brutos al mes.</div>`;
     else if (c.cumple) ing = `<div class="estado-ing ok">✓ Cumples: piden ${eur(c.minIng)} y tienes ${eur(ingresos)}.</div>`;
     else ing = `<div class="estado-ing no">✗ Te faltan ${eur(c.falta)} al mes: piden ${eur(c.minIng)}.</div>`;
     const sobrePres = pres && c.total > pres ? `<span class="badge no">Por encima de tu presupuesto</span>` : "";
     const est = (ESTADOS.find(e => e[0] === (p.estado || "guardado")) || [0, "Guardado"])[1];
-    const emp = p.emp === "si" ? `<span class="badge ok">Permite empadronarse</span>` : p.emp === "no" ? `<span class="badge no">No permite empadronarse</span>` : `<span class="badge warn">Empadronamiento sin confirmar</span>`;
     return `<article class="card cmp">
       <h3 style="margin:0 0 6px">${esc(p.titulo)}</h3>
-      ${graves.length ? `<p class="note bad"><b>Cuidado:</b> ${esc(graves.join("; "))}.</p>` : ""}
-      <div class="badges"><span class="badge">${est}</span>${emp}${sobrePres}${avisoFianza(p)}${etiquetasLegales(p)}</div>
+      <div class="badges"><span class="badge">${est}</span>${sobrePres}</div>
       <dl>
         <dt>Alquiler</dt><dd>${eur(p.precio)}</dd>
         <dt>Gastos (servicekosten)</dt><dd>${c.gastos ? eur(c.gastos) : "—"}</dd>
@@ -1357,11 +1309,8 @@ function pintarComparar() {
         <dt>Pago al firmar<br><span class="est">1.er mes + fianza</span></dt><dd>${eur(c.inicial)}</dd>
       </dl>${ing}</article>`;
   };
-  datos.forEach(x => (x.graves = problemasGraves(x.p)));
-  const bien = datos.filter(x => !x.graves.length), mal = datos.filter(x => x.graves.length);
   const aparte = sinPrecio.length ? `<p class="hint">Sin precio, no comparados: ${sinPrecio.map(p => esc(p.titulo)).join(", ")}.</p>` : "";
-  cont.innerHTML = aviso0 + (bien.length ? `<div class="cmp-grid">${bien.map(tarjeta).join("")}</div>` : "") +
-    (mal.length ? `<h3 style="margin-top:22px">Con un problema importante</h3><p class="hint">Van al final aunque sean más baratos.</p><div class="cmp-grid">${mal.map(tarjeta).join("")}</div>` : "") + aparte +
+  cont.innerHTML = aviso0 + `<div class="cmp-grid">${datos.map(tarjeta).join("")}</div>` + aparte +
     `<p class="hint" style="margin-top:14px">Los ingresos exigidos se calculan sobre el alquiler base, sin gastos. Cada casero o agencia decide su regla: confírmalo con ellos. La fianza estimada es orientativa.</p>`;
 }
 $("#cMult").addEventListener("change", e => { estado.ajustes.multiplo = +e.target.value; guardar(); pintarComparar(); });
@@ -1502,10 +1451,11 @@ function pintarMensaje() {
   const generado = lang + m.asunto + m.cuerpo;
   if (generado !== ultimoGenerado) { $("#mAsunto").value = m.asunto; $("#mCuerpo").value = m.cuerpo; ultimoGenerado = generado; }
   $("#mAsunto").lang = $("#mCuerpo").lang = lang;
-  $("#mEs").textContent = `Asunto: ${es.asunto}\n\n${es.cuerpo}`;
+  $("#mEs").textContent = es.cuerpo;
   const f = $("#mFaltan");
   f.hidden = !c.faltan.length;
-  if (c.faltan.length) f.textContent = "Rellena en «Mis datos para los mensajes»: " + c.faltan.map(k => k === "entrada" ? (pf.entrada ? "fecha de entrada (la que pusiste ya ha pasado)" : "fecha de entrada") : FALTA[k].es).join(", ") + ". Ahora el mensaje tiene huecos entre corchetes.";
+  $("#campoSobre").hidden = tipo !== "companeros"; // solo sale en el mensaje a compañeros
+  if (c.faltan.length) f.textContent = "Falta en «Tus datos»: " + c.faltan.map(k => k === "entrada" ? (pf.entrada ? "fecha de entrada (la que pusiste ya ha pasado)" : "fecha de entrada") : FALTA[k].es).join(", ") + ". En el mensaje sale entre corchetes.";
 }
 
 function pintarPerfil() {
@@ -1515,7 +1465,7 @@ function pintarPerfil() {
   $("#campoIngOtro").hidden = !(+pf.personas > 1);
   if (document.activeElement !== $("#mIngOtro")) $("#mIngOtro").value = estado.ajustes.ingresosOtro ?? "";
   const sel = $("#mPiso"), previo = sel.value;
-  sel.innerHTML = `<option value="">Sin piso concreto</option>` +
+  sel.innerHTML = `<option value="">Ninguno en concreto</option>` +
     estado.pisos.filter(p => !cerrado(p)).map(p => `<option value="${esc(p.id)}">${esc(p.titulo)}${p.precio ? " · " + eur(p.precio) : ""}</option>`).join("");
   if ([...sel.options].some(o => o.value === previo)) sel.value = previo;
   pintarMensaje();
@@ -1636,12 +1586,15 @@ $("#listaVisita").innerHTML =
 {
   const anio = Math.min(new Date().getFullYear(), Math.max(...Object.keys(LIMITES))), filas = Object.entries(LIMITES).filter(([a]) => +a >= anio);
   $("#listaLegal").innerHTML =
+    lista("La fianza (borg)", [
+      "Es un dinero que dejas al entrar y te devuelven al irte, si no hay daños ni pagos pendientes.",
+      "En contratos desde el 1 de julio de 2023, el máximo son 2 meses de alquiler base, sin gastos."]) +
     lista("¿Es legal el precio?", [
       "Cada vivienda tiene unos puntos (WWS) según sus metros, energía, valor y zona. El casero tiene que darte la puntuación por escrito.",
       ...filas.map(([a, l]) => `Contratos que empiezan en ${a}: hasta 143 puntos, máximo ${eurExacto(l.social)}; de 144 a 186, máximo ${eurExacto(l.medio)}. El máximo exacto depende de los puntos.`),
       "Con 187 puntos o más es alquiler libre, sin máximo por puntos.",
       "Las cifras son para el alquiler base (kale huur), sin gastos. Las habitaciones tienen su propia tabla.",
-      "Calcúlalo con la <a href=\"https://www.huurcommissie.nl/support/huurprijscheck\" target=\"_blank\" rel=\"noopener noreferrer\">Huurprijscheck oficial</a> y apúntalo en el piso, en «Máximo legal».",
+      "Calcúlalo con la <a href=\"https://www.huurcommissie.nl/support/huurprijscheck\" target=\"_blank\" rel=\"noopener noreferrer\">Huurprijscheck oficial</a>.",
       "Si ya has firmado y crees que pagas de más, pide a la Huurcommissie que revise el alquiler inicial en los primeros 6 meses."]) +
     lista("Permiso para vivir en Ámsterdam (huisvestingsvergunning)", [
       `Lo necesitas para un piso entero con alquiler base de hasta ${eurExacto(filas[0][1].medio)} o con 186 puntos o menos. Para una habitación, no.`,

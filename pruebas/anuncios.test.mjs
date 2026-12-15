@@ -1,4 +1,4 @@
-// Pruebas de la lectura de anuncios y de los avisos legales. Ejecutar: node --test pruebas/
+// Pruebas de la lectura de anuncios y de que los límites legales de Ayuda estén al día. Ejecutar: node --test pruebas/
 // Los anuncios son inventados, pero imitan el formato de Pararius, Funda y Kamernet.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -12,14 +12,9 @@ const trozo = (desde, hasta) => {
   return html.slice(a, b);
 };
 const api = vm.runInNewContext(`
-  const eur = n => "€" + n;
-  let estado = { ajustes: {}, perfil: {} };
-  const ingresosTotales = () => estado.ajustes.ingresos || null;
-  const fechaEntrada = () => null;
   ${trozo("/* Convierte", "/* --- Formulario --- */")}
-  ${trozo("const LIMITES", "const etiquetasLegales")}
-  ${trozo("/* Motivos para no quedarse", "/* Cálculo de un piso")}
-  ({ extraer, deducirDeUrl, tituloDesdeUrl, problemasGraves, LIMITES, ingresos: n => (estado.ajustes.ingresos = n) })`, { URL });
+  ${trozo("const LIMITES", "const PERMISO")}
+  ({ extraer, deducirDeUrl, tituloDesdeUrl, LIMITES })`, { URL });
 
 const leer = (texto, esperado) => {
   const r = api.extraer(texto);
@@ -63,25 +58,14 @@ test("una tasa de registro no dice nada del empadronamiento", () => leer("Rent �
 
 test("enlaces de los tres portales", () => {
   const casos = [
-    ["https://www.pararius.com/apartamento-piso-en-alquiler/amsterdam/ab12cd34/voorbeeldstraat", "piso", "ams", "Voorbeeldstraat"],
-    ["https://www.funda.nl/detail/huur/diemen/appartement-voorbeeldlaan-12/80000000/", "piso", "otro", "Voorbeeldlaan 12"],
-    ["https://kamernet.nl/en/for-rent/room-amsterdam/voorbeeldstraat/room-2400000", "habitacion", "ams", "Voorbeeldstraat"]
+    ["https://www.pararius.com/apartamento-piso-en-alquiler/amsterdam/ab12cd34/voorbeeldstraat", "piso", "Voorbeeldstraat"],
+    ["https://www.funda.nl/detail/huur/diemen/appartement-voorbeeldlaan-12/80000000/", "piso", "Voorbeeldlaan 12"],
+    ["https://kamernet.nl/en/for-rent/room-amsterdam/voorbeeldstraat/room-2400000", "habitacion", "Voorbeeldstraat"]
   ];
-  for (const [u, tipo, muni, titulo] of casos) {
-    assert.deepEqual({ ...api.deducirDeUrl(u) }, { tipo, muni }, u);
+  for (const [u, tipo, titulo] of casos) {
+    assert.deepEqual({ ...api.deducirDeUrl(u) }, { tipo }, u);
     assert.equal(api.tituloDesdeUrl(u), titulo);
   }
-});
-
-test("problemas graves del comparador", () => {
-  const base = { precio: 1600, tipo: "piso", muni: "ams", emp: "si" };
-  assert.deepEqual([...api.problemasGraves(base)], []);
-  assert.equal(api.problemasGraves({ ...base, emp: "no" }).length, 1);
-  assert.equal(api.problemasGraves({ ...base, fianza: 3300 }).length, 1);
-  assert.equal(api.problemasGraves({ ...base, maxLegal: 1500 }).length, 1);
-  api.ingresos(9000); // supera el límite de ingresos del permiso
-  assert.equal(api.problemasGraves({ ...base, precio: 1200 }).length, 1);
-  api.ingresos(null);
 });
 
 test("hay límites legales para el año en curso", () => {
