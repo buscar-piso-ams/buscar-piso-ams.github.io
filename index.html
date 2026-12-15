@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fff8f1">
@@ -9,15 +10,15 @@
 <meta name="description" content="Guía y herramientas para buscar alquiler en Ámsterdam y alrededores, en español.">
 <style>
 :root{
-  --bg:#fbf7f2; --surface:#ffffff; --surface-2:#f4ede4; --ink:#1d2433; --ink-2:#4b5565; --line:#e6ddd0;
-  --accent:#c2410c; --accent-ink:#ffffff; --accent-soft:#ffe8d9; --blue:#1c5d99;
+  --bg:#fbf7f2; --surface:#ffffff; --surface-2:#f4ede4; --ink:#1d2433; --ink-2:#4b5565; --line:#e6ddd0; --field:#8a7f70;
+  --accent:#b63c0a; --accent-ink:#ffffff; --accent-soft:#ffe8d9; --blue:#1c5d99;
   --ok:#2b8a3e; --warn:#b7791f; --bad:#c92a2a;
   --r:16px; --r-sm:10px; --shadow:0 1px 2px rgba(29,36,51,.06),0 6px 18px rgba(29,36,51,.06);
   --nav-h:64px;
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#15181f; --surface:#1e232d; --surface-2:#262c38; --ink:#eef0f4; --ink-2:#b4bccb; --line:#323a49;
+  :root{--bg:#15181f; --surface:#1e232d; --surface-2:#262c38; --ink:#eef0f4; --ink-2:#b4bccb; --line:#323a49; --field:#76829a;
     --accent:#ff8a4c; --accent-ink:#1a1206; --accent-soft:#3a2517; --blue:#6db3f2; --bad:#ff8f8f; --ok:#6fd08a; --warn:#e6b24a; --shadow:none;}
 }
 *{box-sizing:border-box}
@@ -28,6 +29,7 @@ h1,h2,h3{line-height:1.2;margin:0 0 .5em}
 h2{font-size:1.45rem} h3{font-size:1.1rem}
 p{margin:0 0 .8em}
 a{color:var(--blue)}
+::placeholder{color:var(--ink-2);opacity:1}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
 .skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:99}
 .skip:focus{left:8px}
@@ -60,7 +62,7 @@ label{display:block;font-weight:600;margin:0 0 6px}
 .hint{display:block;font-weight:400;color:var(--ink-2);font-size:.88rem;margin-top:4px}
 input[type=text],input[type=number],input[type=url],select,textarea{
   width:100%;min-height:48px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--surface);
-  border:1.5px solid var(--line);border-radius:var(--r-sm)}
+  border:1.5px solid var(--field);border-radius:var(--r-sm)}
 .field{margin-bottom:14px}
 .money{position:relative}
 .money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-2)}
@@ -79,10 +81,10 @@ legend{font-weight:600;padding:0;margin-bottom:8px}
 .seg legend{grid-column:1/-1}
 .seg label,.chips label{margin:0;font-weight:600;cursor:pointer}
 .seg input,.chips input{position:absolute;opacity:0;pointer-events:none}
-.seg span{display:grid;place-items:center;text-align:center;min-height:48px;padding:6px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);font-size:.95rem}
+.seg span{display:grid;place-items:center;text-align:center;min-height:48px;padding:6px;border:1.5px solid var(--field);border-radius:12px;background:var(--surface);font-size:.95rem}
 .seg input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .chips #zonas{display:flex;flex-wrap:wrap;gap:8px}
-.chips span{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:99px;background:var(--surface)}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1.5px solid var(--field);border-radius:99px;background:var(--surface)}
 .chips input:checked+span{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .seg input:focus-visible+span,.chips input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -99,7 +101,7 @@ legend{font-weight:600;padding:0;margin-bottom:8px}
 
 /* Mis pisos */
 .filtros{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
-.filtros button{flex:0 0 auto;min-height:44px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.filtros button{flex:0 0 auto;min-height:44px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--field);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .filtros button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .piso h3{margin:0 0 2px;font-size:1.1rem;overflow-wrap:anywhere}
 .piso .precio{font-size:1.5rem;font-weight:800}
@@ -109,7 +111,6 @@ legend{font-weight:600;padding:0;margin-bottom:8px}
 .badge{font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--surface-2);color:var(--ink-2)}
 .badge.ok{background:#e1f5e6;color:#1f6b33}.badge.no{background:#fde4e4;color:#a12020}.badge.warn{background:#fff1d6;color:#8a5a00}
 @media (prefers-color-scheme:dark){.badge.ok{background:#1d3a26;color:#8fe0a4}.badge.no{background:#432020;color:#ffa8a8}.badge.warn{background:#41310f;color:#ffd27a}}
-.piso.descartado h3,.piso.descartado .precio,.piso.descartado .datos{opacity:.6}
 .piso .acciones{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .piso .acciones .btn{min-height:44px;padding:6px 14px;font-size:.95rem;text-decoration:none}
 .piso .acciones select{width:auto;min-height:44px;flex:1 1 140px}
@@ -139,7 +140,7 @@ textarea#mCuerpo{line-height:1.45}
 
 /* Ayuda */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-input[type=search]{width:100%;min-height:48px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-sm)}
+input[type=search]{width:100%;min-height:48px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--field);border-radius:var(--r-sm)}
 .gcat{margin:14px 0 4px;font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}
 .term{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
 .term b{overflow-wrap:anywhere}.term span{color:var(--ink-2)}
@@ -377,7 +378,9 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
     <div class="card">
       <h3>Copia de seguridad</h3>
       <p class="lead">Tus datos se guardan solo en este dispositivo. Descarga una copia para no perderlos o para pasarlos a otro móvil.</p>
-      <div class="row">
+      <p class="hint">La copia lleva tu nombre, trabajo, ingresos, pisos y notas sin cifrar. Guárdala en un sitio privado y no la compartas.</p>
+      <p class="hint"><b>En iPhone o iPad:</b> Safari puede borrar tus datos si pasas unos 7 días sin abrir esta página. Para evitarlo, añádela a la pantalla de inicio y ábrela siempre desde ahí. Ese icono puede empezar vacío: si ya tenías datos, descarga antes una copia y cárgala en él.</p>
+      <div class="row" style="margin-top:12px">
         <button class="btn primary" id="btnExport">Descargar copia</button>
         <button class="btn" id="btnImport">Cargar copia</button>
       </div>
@@ -436,7 +439,7 @@ const VERSION = 1;
 const busquedaBase = () => ({ tipo: "piso", zonas: ["amsterdam"], min: null, max: null, m2: null, hab: 0 });
 const vacio = () => ({ version: VERSION, ajustes: { presupuesto: null, ingresos: null, multiplo: 3 }, busqueda: busquedaBase(), perfil: {}, docs: {}, pisos: [] });
 let memoria = null; // por si el navegador bloquea el almacenamiento
-let estado = cargar();
+let estado; // se carga más abajo, cuando ya existen las listas que usa normalizar()
 
 function cargar() {
   try {
@@ -445,16 +448,35 @@ function cargar() {
   } catch (e) { /* almacenamiento bloqueado o dañado */ }
   return memoria || vacio();
 }
+/* Los datos guardados o importados no son de fiar: solo pasan los campos conocidos y con el tipo correcto */
+const objeto = v => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+const texto = v => (typeof v === "string" || typeof v === "number" ? String(v) : "");
+const numero = v => { const s = texto(v).trim(); return s !== "" && Number.isFinite(+s) && +s >= 0 ? +s : null; };
+const unoDe = (v, validos, def) => (validos.includes(v) ? v : def);
+const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function normalizar(d) {
-  const base = vacio();
-  if (!d || typeof d !== "object") return base;
+  d = objeto(d);
+  const aj = objeto(d.ajustes), b = objeto(d.busqueda), pf = objeto(d.perfil), docs = objeto(d.docs), ids = new Set();
   return {
     version: VERSION,
-    ajustes: { ...base.ajustes, ...(d.ajustes && typeof d.ajustes === "object" ? d.ajustes : {}) },
-    busqueda: { ...base.busqueda, ...(d.busqueda && typeof d.busqueda === "object" ? d.busqueda : {}) },
-    perfil: d.perfil && typeof d.perfil === "object" ? d.perfil : {},
-    docs: d.docs && typeof d.docs === "object" ? d.docs : {},
-    pisos: Array.isArray(d.pisos) ? d.pisos : []
+    ajustes: { presupuesto: numero(aj.presupuesto), ingresos: numero(aj.ingresos), multiplo: unoDe(numero(aj.multiplo), [3, 3.5, 4], 3) },
+    busqueda: {
+      tipo: unoDe(b.tipo, ["piso", "habitacion", "ambos"], "piso"),
+      zonas: Array.isArray(b.zonas) ? ZONAS.map(z => z[0]).filter(id => b.zonas.includes(id)) : busquedaBase().zonas,
+      min: numero(b.min), max: numero(b.max), m2: numero(b.m2), hab: unoDe(numero(b.hab), [0, 1, 2, 3, 4], 0)
+    },
+    perfil: Object.fromEntries(["nombre", "trabajo", "contrato", "personas", "entrada", "sobre"].map(k => [k, texto(pf[k])])),
+    docs: Object.fromEntries(DOCS.map(([k]) => [k, docs[k] === true])),
+    pisos: (Array.isArray(d.pisos) ? d.pisos : []).filter(p => p && typeof p === "object" && !Array.isArray(p)).map(p => {
+      let id = texto(p.id);
+      if (!id || ids.has(id)) id = nuevoId();
+      ids.add(id);
+      return {
+        id, creado: texto(p.creado), titulo: texto(p.titulo) || "Piso sin nombre", url: urlSegura(texto(p.url)) || "",
+        precio: numero(p.precio), gastos: numero(p.gastos), fianza: numero(p.fianza), m2: numero(p.m2), hab: numero(p.hab),
+        estado: unoDe(p.estado, ESTADOS.map(e => e[0]), "guardado"), emp: unoDe(p.emp, ["si", "no", "?"], "?"), notas: texto(p.notas)
+      };
+    })
   };
 }
 function guardar() {
@@ -495,7 +517,8 @@ function pintar() {
     .map(([t, v]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join("");
   pintarPisos();
   pintarComparar();
-  if (typeof pintarPerfil === "function") pintarPerfil();
+  pintarPerfil();
+  pintarDocs();
 }
 
 /* ---------- Ajustes ---------- */
@@ -597,8 +620,8 @@ function pintarPortales() {
 
   const cont = $("#portales");
   if (!sel.length) { cont.innerHTML = `<div class="card warn">Marca al menos una zona.</div>`; return; }
-  const botonesPorZona = fn => sel.map(z => `<a class="btn ${sel.length > 1 ? "sec" : "primary"}" href="${fn(z)}" target="_blank" rel="noopener noreferrer">${sel.length > 1 ? "Abrir " + nombreZona(z) : "Abrir Pararius"}</a>`).join("");
-  const kamBtns = sel.map(z => `<a class="btn ${sel.length > 1 ? "sec" : "primary"}" href="${urlKamernet(b, z)}" target="_blank" rel="noopener noreferrer">${sel.length > 1 ? "Abrir " + nombreZona(z) : "Abrir Kamernet"}</a>`).join("");
+  const botonesPorZona = fn => sel.map(z => `<a class="btn ${sel.length > 1 ? "sec" : "primary"}" href="${esc(fn(z))}" target="_blank" rel="noopener noreferrer">${sel.length > 1 ? "Abrir " + esc(nombreZona(z)) : "Abrir Pararius"}</a>`).join("");
+  const kamBtns = sel.map(z => `<a class="btn ${sel.length > 1 ? "sec" : "primary"}" href="${esc(urlKamernet(b, z))}" target="_blank" rel="noopener noreferrer">${sel.length > 1 ? "Abrir " + esc(nombreZona(z)) : "Abrir Kamernet"}</a>`).join("");
   const precioKam = [b.max !== null ? `precio máximo ${eur(b.max)}` : null, b.m2 ? `mínimo ${b.m2} m²` : null].filter(Boolean).join(" y ");
 
   cont.innerHTML = `
@@ -617,13 +640,13 @@ function pintarPortales() {
       ? `<div class="warn">Funda se centra en viviendas completas y su enlace no filtra por habitación. Para habitaciones usa Kamernet o Pararius.</div>`
       : `<ul><li>Admite todas las zonas a la vez, precio, metros y habitaciones.</li>
          <li>Está en neerlandés: usa la traducción de tu navegador (Chrome: menú ⋮ › Traducir).</li></ul>
-         <div class="row"><a class="btn primary" href="${urlFunda(b)}" target="_blank" rel="noopener noreferrer">Abrir Funda</a></div>`}
+         <div class="row"><a class="btn primary" href="${esc(urlFunda(b))}" target="_blank" rel="noopener noreferrer">Abrir Funda</a></div>`}
   </article>
 
   <article class="card portal">
     <header><h3>Kamernet</h3><span class="tag">Inglés</span></header>
     <ul><li>Por enlace solo admite zona y tipo de vivienda.</li>
-    ${precioKam ? `<li><b>Pon tú dentro de Kamernet:</b> ${precioKam} (botón «Filters»).</li>` : ""}
+    ${precioKam ? `<li><b>Pon tú dentro de Kamernet:</b> ${esc(precioKam)} (botón «Filters»).</li>` : ""}
     ${sel.length > 1 ? "<li>Una ciudad cada vez: hay un botón por zona.</li>" : ""}
     <li>Es el portal con más habitaciones y compañeros de piso.</li></ul>
     <div class="row">${kamBtns}</div>
@@ -673,15 +696,19 @@ function extraer(t) {
   const r = {};
   // Una cantidad puede ir como «€ 1.450» o como «1.450 €»
   const cant = "(?:€\\s*(\\d[\\d.,]*)|(\\d[\\d.,]*)\\s*(?:€|euro\\b|eur\\b))";
-  const dinero = kw => { const m = t.match(new RegExp("\\b(?:" + kw + ")\\D{0,30}?" + cant, "i")); return m ? parseNum(m[1] || m[2]) : null; };
-  const suelta = () => { const m = t.match(new RegExp(cant, "i")); return m ? parseNum(m[1] || m[2]) : null; };
-  const precio = dinero("huurprijs|prijs|price|rent|alquiler|precio|huur") ??
-    (() => { const m = t.match(/(?:€\s*(\d[\d.,]*)|(\d[\d.,]*)\s*€?)\s*(?:per\s*maand|p\/m|\/\s*(?:month|mes|mnd|maand)|al mes|por mes|per month|a month)/i); return m ? parseNum(m[1] || m[2]) : null; })() ??
-    suelta();
-  if (enRango(precio, 200, 10000) !== null) r.precio = precio;
-  const gastos = enRango(dinero("servicekosten|service\\s*costs?|service\\s*charges?|gastos\\s*(?:de\\s*)?(?:comunidad|servicios?)"), 1, 1000);
+  // Primera cantidad que cuadre con el rango: así «agency fee € 150» o «per m² € 25» no tapan el alquiler
+  const primera = (re, min, max) => {
+    for (const m of t.matchAll(re)) { const n = enRango(parseNum(m[1] || m[2]), min, max); if (n !== null) return n; }
+    return null;
+  };
+  const dinero = (kw, min, max) => primera(new RegExp("\\b(?:" + kw + ")\\D{0,30}?" + cant, "gi"), min, max);
+  const precio = dinero("(?:huurprijs|prijs|price|rent|alquiler|precio|huur)\\b", 200, 10000) ??
+    primera(/(?:€\s*(\d[\d.,]*)|(\d[\d.,]*)\s*€?)\s*(?:per\s*maand|p\/m|\/\s*(?:month|mes|mnd|maand)|al mes|por mes|per month|a month)/gi, 200, 10000) ??
+    primera(new RegExp(cant, "gi"), 200, 10000);
+  if (precio !== null) r.precio = precio;
+  const gastos = dinero("servicekosten|service\\s*costs?|service\\s*charges?|gastos\\s*(?:de\\s*)?(?:comunidad|servicios?)", 1, 1000);
   if (gastos !== null) r.gastos = gastos;
-  const fianza = enRango(dinero("borg|waarborgsom|deposit|fianza|dep[oó]sito"), 50, 20000);
+  const fianza = dinero("borg|waarborgsom|deposit|fianza|dep[oó]sito", 50, 20000);
   if (fianza !== null) r.fianza = fianza;
   const mM2 = t.match(/(?:woonoppervlakte|living\s*(?:area|space)|surface|superficie|[áa]rea|oppervlakte)\D{0,20}?(\d{2,3})\s*(?:m2|m²|m\s?2)/i) ||
               t.match(/(\d{2,3})\s*(?:m2|m²|m\s?2)/i);
@@ -755,7 +782,7 @@ $("#formPiso").addEventListener("submit", e => {
     const p = estado.pisos.find(x => x.id === editandoId);
     if (p) Object.assign(p, datos);
   } else {
-    estado.pisos.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), creado: new Date().toISOString(), ...datos });
+    estado.pisos.unshift({ id: nuevoId(), creado: new Date().toISOString(), ...datos });
   }
   guardar(); dlgPiso.close(); pintar(); aviso("Piso guardado.");
 });
@@ -1006,6 +1033,7 @@ function pintarMensaje() {
   const c = contextoMensaje(lang), ces = contextoMensaje("es");
   const m = plantilla(tipo, lang, c), es = plantilla(tipo, "es", ces);
   $("#mAsunto").value = m.asunto; $("#mCuerpo").value = m.cuerpo;
+  $("#mAsunto").lang = $("#mCuerpo").lang = lang;
   $("#mEs").textContent = `Asunto: ${es.asunto}\n\n${es.cuerpo}`;
   const f = $("#mFaltan");
   f.hidden = !c.faltan.length;
@@ -1039,7 +1067,6 @@ $("#mPiso").addEventListener("change", pintarMensaje);
 $$("input[name=msgTipo],input[name=msgLang]").forEach(r => r.addEventListener("change", pintarMensaje));
 $("#mCopiar").onclick = () => copiar($("#mCuerpo").value, "Mensaje copiado.");
 $("#mCopiarAsunto").onclick = () => copiar($("#mAsunto").value, "Asunto copiado.");
-$("#detPerfil").open = !estado.perfil.nombre;
 
 /* ---------- Ayuda ---------- */
 const GLOSARIO = [
@@ -1077,7 +1104,7 @@ function pintarGlosario() {
   const q = quita($("#gBuscar").value.trim());
   const html = GLOSARIO.map(([cat, items]) => {
     const f = items.filter(([nl, es]) => !q || quita(nl).includes(q) || quita(es).includes(q));
-    return f.length ? `<h3 class="gcat">${cat}</h3>` + f.map(([nl, es]) => `<div class="term"><b>${esc(nl)}</b><span>${esc(es)}</span></div>`).join("") : "";
+    return f.length ? `<h3 class="gcat">${cat}</h3>` + f.map(([nl, es]) => `<div class="term"><b lang="nl">${esc(nl)}</b><span>${esc(es)}</span></div>`).join("") : "";
   }).join("");
   $("#glosario").innerHTML = html || `<p class="hint">No hay resultados para «${esc($("#gBuscar").value)}».</p>`;
 }
@@ -1094,8 +1121,10 @@ const DOCS = [
   ["bsn", "BSN, si ya lo tienes (se solicita en el ayuntamiento al empadronarte)"],
   ["carta", "Carta breve de presentación (puedes usar los mensajes de la pestaña Mensajes)"]
 ];
-$("#listaDocs").innerHTML = DOCS.map(([k, t]) =>
-  `<li><label><input type="checkbox" data-doc="${k}" ${estado.docs[k] ? "checked" : ""}><span>${esc(t)}</span></label></li>`).join("");
+function pintarDocs() {
+  $("#listaDocs").innerHTML = DOCS.map(([k, t]) =>
+    `<li><label><input type="checkbox" data-doc="${k}" ${estado.docs[k] ? "checked" : ""}><span>${esc(t)}</span></label></li>`).join("");
+}
 $("#listaDocs").addEventListener("change", e => { const k = e.target.dataset.doc; if (k) { estado.docs[k] = e.target.checked; guardar(); } });
 
 const lista = (t, items) => `<h3 class="sub">${t}</h3><ul class="bul">${items.map(i => `<li>${i}</li>`).join("")}</ul>`;
@@ -1145,6 +1174,8 @@ $("#listaAvisos").innerHTML =
     "No he podido comprobar su funcionamiento exacto: sigue las instrucciones que te dé el propio bot."]) +
   `<div class="note">Consejo: activa avisos en varios sitios a la vez y responde en los primeros minutos. Usa los mensajes de la pestaña Mensajes para ir más rápido.</div>`;
 
+estado = cargar();
+$("#detPerfil").open = !estado.perfil.nombre;
 pintarGlosario();
 pintarBuscador();
 pintarPerfil();
