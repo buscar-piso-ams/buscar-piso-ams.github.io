@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const portales = [
+  "https://www.stekkies.com/en/",
   "https://www.pararius.com/pisos/amsterdam/0-1500/1-alcobas/40m2",
   "https://www.pararius.com/pisos/amsterdam/cuarto-sitio/0-900",
   "https://www.funda.nl/zoeken/huur?selected_area=amsterdam&price=0-1500",

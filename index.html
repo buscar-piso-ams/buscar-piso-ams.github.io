@@ -101,6 +101,7 @@ legend{font-weight:600;padding:0;margin-bottom:8px}
 .tag{font-size:.78rem;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--surface-2);color:var(--ink-2)}
 .tag.es{background:#e1f5e6;color:#1f6b33}
 @media (prefers-color-scheme:dark){.tag.es{background:#1d3a26;color:#8fe0a4}}
+.portal p{margin:0}.portal details summary{font-size:.92rem;font-weight:500;color:var(--ink-2)}
 .portal ul{margin:0;padding-left:1.2em;color:var(--ink-2);font-size:.92rem}
 .portal .btn{text-decoration:none}
 .portal .btn.sec{font-size:.95rem;min-height:44px}
@@ -249,8 +250,13 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
       </div>
     </details>
 
-    <h3>Abrir en los portales</h3>
-    <p class="hint" style="margin-top:-6px">Se abren en otra pestaña. Si no te gusta el resultado, ajusta los filtros dentro del portal.</p>
+    <div class="card">
+      <h3>¿Te gusta un piso?</h3>
+      <p class="hint" style="margin:0 0 10px">Copia el enlace y el texto del anuncio, vuelve aquí y pégalos. Lo que guardes dentro del portal no llega a «Mis pisos».</p>
+      <button class="btn" type="button" id="btnAnadirBuscar" style="width:100%">+ Añadir a Mis pisos</button>
+    </div>
+
+    <h3>Abre un portal</h3>
     <div id="portales"></div>
   </section>
 
@@ -802,57 +808,36 @@ function pintarPortales() {
   const cont = $("#portales");
   if (!sel.length) { cont.innerHTML = `<div class="card warn">Marca al menos una zona.</div>`; return; }
   if (b.min && b.max && b.min > b.max) { cont.innerHTML = `<div class="card warn">El precio mínimo es mayor que el máximo. Corrígelo para abrir los portales.</div>`; return; }
-  const botonesPorZona = fn => sel.map(z => `<a class="btn ${sel.length > 1 ? "sec" : "primary"}" href="${esc(fn(z))}" target="_blank" rel="noopener noreferrer">${sel.length > 1 ? "Abrir " + esc(nombreZona(z)) : "Abrir Pararius"}</a>`).join("");
-  const kamBtns = sel.map(z => `<a class="btn ${sel.length > 1 ? "sec" : "primary"}" href="${esc(urlKamernet(b, z))}" target="_blank" rel="noopener noreferrer">${sel.length > 1 ? "Abrir " + esc(nombreZona(z)) : "Abrir Kamernet"}</a>`).join("");
-  const precioKam = [b.max !== null ? `precio máximo ${eur(b.max)}` : null, b.m2 ? `mínimo ${b.m2} m²` : null].filter(Boolean).join(" y ");
-
-  cont.innerHTML = `
-  <article class="card portal">
-    <header><h3>Pararius</h3><span class="tag es">En español</span></header>
-    <ul><li>Admite zona${b.tipo === "habitacion" ? "" : ", dormitorios"}, precio y metros.</li>
-    ${b.max === null && b.min ? "<li>Pon también un precio máximo para que el precio se aplique.</li>" : ""}
-    ${sel.length > 1 ? "<li>Pararius busca una ciudad cada vez: hay un botón por zona.</li>" : ""}
-    <li>Es la versión en español del portal: la traducción es automática.</li></ul>
-    <div class="row">${botonesPorZona(z => urlPararius(b, z))}</div>
-  </article>
-
-  <article class="card portal">
-    <header><h3>Funda</h3><span class="tag">Neerlandés</span></header>
-    ${b.tipo === "habitacion"
-      ? `<div class="warn">Funda se centra en viviendas completas y su enlace no filtra por habitación. Para habitaciones usa Kamernet o Pararius.</div>`
-      : `<ul><li>Admite todas las zonas a la vez, precio, metros y dormitorios.</li>
-         <li>Está en neerlandés: usa la traducción de tu navegador (Chrome: menú ⋮ › Traducir).</li></ul>
-         <div class="row"><a class="btn primary" href="${esc(urlFunda(b))}" target="_blank" rel="noopener noreferrer">Abrir Funda</a></div>`}
-  </article>
-
-  <article class="card portal">
-    <header><h3>Kamernet</h3><span class="tag">Inglés</span></header>
-    <ul><li>Por enlace solo admite zona y tipo de vivienda.</li>
-    ${precioKam ? `<li><b>Pon tú dentro de Kamernet:</b> ${esc(precioKam)} (botón «Filters»).</li>` : ""}
-    <li>En tablet, ponla en horizontal para ver el precio y el radio. En el móvil están en «Filters».</li>
-    <li>Busca también en los alrededores (unos 10 km). Para acercarte a la zona, reduce «Radius».</li>
-    ${sel.length > 1 ? "<li>Una ciudad cada vez: hay un botón por zona.</li>" : ""}
-    <li>Es el portal con más habitaciones y compañeros de piso.</li></ul>
-    <div class="row">${kamBtns}</div>
-  </article>
-
-  <h3 style="margin-top:22px">De pago</h3>
-  <p class="hint">Reúnen anuncios de otras webs. Empieza por las tres de arriba: ahí puedes buscar gratis.</p>
-  <article class="card portal">
-    <header><h3>Rentola</h3><span class="badge warn">De pago</span></header>
-    <ul><li>Mirar es gratis. Para escribir al casero hay que pagar.</li>
-    <li><b>Cuidado:</b> la prueba cuesta 1 €, pero a los 14 días pasa sola a 39 € cada 28 días.</li>
-    <li>Por enlace solo admite zona y tipo: el precio ponlo tú dentro.</li>
-    <li>Si te gusta un piso, busca la dirección en Google: quizá esté gratis en otra web.</li></ul>
-    <div class="row">${sel.map(z => `<a class="btn sec" href="${esc(urlRentola(b, z))}" target="_blank" rel="noopener noreferrer">Mirar ${sel.length > 1 ? esc(nombreZona(z)) : "en Rentola"}</a>`).join("")}</div>
-  </article>
-
-  <article class="card portal">
-    <header><h3>Stekkies</h3><span class="badge warn">De pago</span></header>
-    <ul><li>No es para buscar: te avisa al móvil cuando sale un anuncio nuevo.</li>
-    <li>Cuesta 29,95 € por un mes. Prueba antes los avisos gratis de Pararius y Funda (en <a href="#ayuda">Ayuda</a>).</li></ul>
-    <div class="row"><a class="btn sec" href="https://www.stekkies.com/en/" target="_blank" rel="noopener noreferrer">Ver Stekkies</a></div>
+  const boton = (url, txt) => `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(txt)}</a>`;
+  // Los que buscan una ciudad cada vez llevan un botón por zona
+  const porZona = (nombre, fn) => sel.map(z => boton(fn(z), sel.length > 1 ? nombreZona(z) : "Abrir " + nombre)).join("");
+  const pendiente = [b.max !== null ? `hasta ${eur(b.max)}` : null, b.min ? `desde ${eur(b.min)}` : null, b.m2 ? `${b.m2} m² o más` : null].filter(Boolean).join(", ");
+  const ponTu = pendiente ? `<p class="hint"><b>Pon tú dentro:</b> ${esc(pendiente)}.</p>` : "";
+  const tarjeta = (nombre, etiqueta, aviso, botones, detalles) => `<article class="card portal">
+    <header><h3>${nombre}</h3>${etiqueta}</header>${aviso}
+    <div class="row">${botones}</div>
+    <details><summary>Más sobre ${nombre}</summary><ul>${detalles.filter(Boolean).map(d => `<li>${d}</li>`).join("")}</ul></details>
   </article>`;
+  const unaCiudad = sel.length > 1 ? "Busca una ciudad cada vez: por eso hay un botón por zona." : "";
+
+  cont.innerHTML =
+    tarjeta("Pararius", `<span class="tag es">En español</span>`,
+      b.max === null && b.min ? `<p class="hint">Pon también un precio máximo para que el precio se aplique.</p>` : "",
+      porZona("Pararius", z => urlPararius(b, z)),
+      [`Se abre con la zona, el precio${b.tipo === "habitacion" ? "" : ", los dormitorios"} y los metros puestos.`, unaCiudad, "Está en español con traducción automática."]) +
+    (b.tipo === "habitacion"
+      ? `<article class="card portal"><header><h3>Funda</h3><span class="tag">Neerlandés</span></header><p class="hint">No sirve para buscar habitaciones, solo pisos enteros.</p></article>`
+      : tarjeta("Funda", `<span class="tag">Neerlandés</span>`, "", boton(urlFunda(b), "Abrir Funda"),
+        ["Se abre con todas las zonas, el precio, los metros y los dormitorios puestos.", "Está en neerlandés: usa la traducción de tu navegador (Chrome: menú ⋮ › Traducir)."])) +
+    tarjeta("Kamernet", `<span class="tag">Inglés</span>`, ponTu, porZona("Kamernet", z => urlKamernet(b, z)),
+      ["Se abre con la zona y el tipo puestos. El resto está en el botón «Filters».", "Busca también en los alrededores (unos 10 km). Para acercarte a la zona, reduce «Radius».", unaCiudad, "Es el portal con más habitaciones y compañeros de piso."]) +
+    tarjeta("Rentola", `<span class="badge warn">De pago</span>`,
+      ponTu + `<p class="hint">Mirar es gratis; escribir al casero, no. <b>Cuidado:</b> la prueba de 1 € pasa sola a 39 € cada 28 días.</p>`,
+      porZona("Rentola", z => urlRentola(b, z)),
+      ["Se abre con la zona y el tipo puestos.", unaCiudad, "Reúne anuncios de otras webs. Si te gusta un piso, busca la dirección en Google: quizá puedas escribir gratis desde el anuncio original."]) +
+    tarjeta("Stekkies", `<span class="badge warn">De pago</span>`, `<p class="hint">No es un buscador: te avisa al móvil cuando sale un piso nuevo.</p>`,
+      boton("https://www.stekkies.com/en/", "Abrir Stekkies"),
+      ["Cuesta 29,95 € por un mes.", "Prueba antes los avisos gratis de Pararius y Funda: en <a href=\"#ayuda\">Ayuda</a> te explicamos cómo."]);
 }
 
 function guardarBusqueda() {
@@ -1086,7 +1071,7 @@ function abrirForm(p) {
   $("#pMas").open = !!p; $("#pExtraer").hidden = true;
   dlgPiso.showModal();
 }
-$("#btnNuevoPiso").onclick = () => abrirForm(null);
+$("#btnNuevoPiso").onclick = $("#btnAnadirBuscar").onclick = () => abrirForm(null);
 $("#pCerrar").onclick = $("#pCancelar").onclick = () => { if (puedeCerrar()) dlgPiso.close(); };
 // Escape o gesto «atrás». Tocar fuera no cierra: en el móvil es fácil hacerlo sin querer
 dlgPiso.addEventListener("cancel", e => { if (!puedeCerrar()) e.preventDefault(); });
@@ -1155,6 +1140,7 @@ $("#formPiso").addEventListener("submit", e => {
     cambiarEstado(p, nuevoEstado); estado.pisos.unshift(p);
   }
   guardar(); dlgPiso.close(); pintar(); aviso("Piso guardado.");
+  location.hash = "#pisos"; // si lo añadió desde Buscar, que vea dónde ha quedado
 });
 
 /* --- Preguntas de la visita --- */
