@@ -49,7 +49,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 /* Contenido */
 main{max-width:760px;margin:0 auto;padding:18px 16px}
 .view[hidden]{display:none}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card{overflow-wrap:anywhere;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
 .lead{color:var(--ink-2)}
 .pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:.82rem;font-weight:600}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0 0}
@@ -60,9 +60,10 @@ main{max-width:760px;margin:0 auto;padding:18px 16px}
 /* Formularios */
 label{display:block;font-weight:600;margin:0 0 6px}
 .hint{display:block;font-weight:400;color:var(--ink-2);font-size:.88rem;margin-top:4px}
-input[type=text],input[type=number],input[type=url],select,textarea{
+input[type=text],input[type=number],input[type=url],input[type=date],select,textarea{
   width:100%;min-height:48px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--surface);
   border:1.5px solid var(--field);border-radius:var(--r-sm)}
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0}
 .field{margin-bottom:14px}
 .money{position:relative}
 .money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-2)}
@@ -199,6 +200,11 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
 </header>
 
 <main id="contenido" tabindex="-1">
+  <div class="card" id="avisoDanado" role="alert" hidden>
+    <h2>No he podido leer tus datos guardados</h2>
+    <p>La página ha empezado vacía, pero he apartado lo que había. Descárgalo y, si tienes una copia de seguridad, cárgala desde Ajustes.</p>
+    <div class="row"><button class="btn primary" type="button" id="btnDanado">Descargar lo apartado</button><button class="btn danger" type="button" id="btnDescartar">Eliminarlo</button></div>
+  </div>
   <section class="view" id="v-buscar" data-title="Buscar" hidden>
     <h2>Buscar</h2>
     <p class="lead">Dime qué buscas y abre cada portal con tus filtros ya puestos. Los anuncios los ves en el portal: esta página no los copia.</p>
@@ -223,7 +229,7 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
           <div class="money"><span>€</span><input id="fMax" type="number" inputmode="numeric" min="0" step="50" placeholder="Sin máximo"></div></div>
         <div class="field"><label for="fM2">Metros mínimos</label>
           <input id="fM2" type="number" inputmode="numeric" min="0" step="5" placeholder="Sin mínimo"></div>
-        <div class="field"><label for="fHab">Habitaciones (mínimo)</label>
+        <div class="field"><label for="fHab">Dormitorios (mínimo)</label>
           <select id="fHab"><option value="0">Da igual</option><option value="1">1 o más</option><option value="2">2 o más</option><option value="3">3 o más</option><option value="4">4 o más</option></select></div>
       </div>
       <p class="hint" id="resumen" aria-live="polite"></p>
@@ -292,6 +298,7 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
         <div class="field"><label for="mIng">Ingresos brutos al mes</label><div class="money"><span>€</span><input id="mIng" type="number" inputmode="numeric" min="0" step="50"></div></div>
         <div class="field"><label for="mEntrada">Quiero entrar el</label><input id="mEntrada" type="date"></div>
       </div>
+      <div class="field" id="campoIngOtro" hidden><label for="mIngOtro">Ingresos de quien paga contigo<span class="hint">Brutos al mes, sumados si son varios. Déjalo vacío si solo pagas tú.</span></label><div class="money"><span>€</span><input id="mIngOtro" type="number" inputmode="numeric" min="0" step="50"></div></div>
       <div class="field" style="margin-bottom:0"><label for="mSobre">Sobre mí (para compañeros)<span class="hint">Una o dos frases en inglés: horarios, aficiones, cómo eres en casa. Se copia tal cual en ambos idiomas.</span></label>
         <textarea id="mSobre" rows="3"></textarea></div>
     </details>
@@ -404,7 +411,7 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
         <input id="pUrl" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
       <div class="field"><label for="pTexto">Texto del anuncio<span class="hint">Copia el texto del anuncio y pégalo aquí. Funciona con texto en neerlandés, inglés o español.</span></label>
         <textarea id="pTexto" rows="5" placeholder="Pega aquí el texto…"></textarea></div>
-      <button class="btn" id="pExtraer" type="button">Extraer precio, metros y habitaciones</button>
+      <button class="btn" id="pExtraer" type="button">Extraer precio, metros y dormitorios</button>
       <p class="hint" id="pExtraido" role="status" aria-live="polite"></p>
     </div>
     <div class="card">
@@ -415,7 +422,7 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
         <div class="field"><label for="pGastos">Gastos al mes<span class="hint">Servicekosten</span></label><div class="money"><span>€</span><input id="pGastos" type="number" inputmode="decimal" min="0" step="5"></div></div>
         <div class="field"><label for="pFianza">Fianza<span class="hint">Borg</span></label><div class="money"><span>€</span><input id="pFianza" type="number" inputmode="decimal" min="0" step="50"></div></div>
         <div class="field"><label for="pM2">Metros (m²)</label><input id="pM2" type="number" inputmode="numeric" min="0"></div>
-        <div class="field"><label for="pHab">Habitaciones</label><input id="pHab" type="number" inputmode="numeric" min="0" max="20"></div>
+        <div class="field"><label for="pHab">Dormitorios</label><input id="pHab" type="number" inputmode="numeric" min="0" max="20"></div>
         <div class="field"><label for="pEstado">Estado</label><select id="pEstado"></select></div>
       </div>
       <div class="field"><label for="pEmp">¿Permite empadronarse?<span class="hint">Inschrijving en el ayuntamiento (BRP). Pregúntalo siempre antes de la visita.</span></label>
@@ -435,17 +442,28 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
 "use strict";
 /* ---------- Almacenamiento (solo en este dispositivo) ---------- */
 const KEY = "alquiler-ams-v1";
+const KEY_DANADO = KEY + "-danado";
 const VERSION = 1;
 const busquedaBase = () => ({ tipo: "piso", zonas: ["amsterdam"], min: null, max: null, m2: null, hab: 0 });
-const vacio = () => ({ version: VERSION, ajustes: { presupuesto: null, ingresos: null, multiplo: 3 }, busqueda: busquedaBase(), perfil: {}, docs: {}, pisos: [] });
+const vacio = () => ({ version: VERSION, ajustes: { presupuesto: null, ingresos: null, ingresosOtro: null, multiplo: 3 }, busqueda: busquedaBase(), perfil: {}, docs: {}, pisos: [] });
 let memoria = null; // por si el navegador bloquea el almacenamiento
+let danado = null; // texto guardado que no se pudo leer
 let estado; // se carga más abajo, cuando ya existen las listas que usa normalizar()
 
 function cargar() {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) return normalizar(JSON.parse(raw));
-  } catch (e) { /* almacenamiento bloqueado o dañado */ }
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); danado = localStorage.getItem(KEY_DANADO); } catch (e) { /* almacenamiento bloqueado */ }
+  if (raw) {
+    try {
+      const d = JSON.parse(raw);
+      if (!Array.isArray(objeto(d).pisos)) throw 0;
+      return normalizar(d);
+    } catch (e) {
+      // Se aparta tal cual antes de que el próximo guardado lo pise
+      danado = raw;
+      try { localStorage.setItem(KEY_DANADO, raw); } catch (e2) { /* sin sitio: queda en memoria para descargarlo */ }
+    }
+  }
   return memoria || vacio();
 }
 /* Los datos guardados o importados no son de fiar: solo pasan los campos conocidos y con el tipo correcto */
@@ -459,11 +477,11 @@ function normalizar(d) {
   const aj = objeto(d.ajustes), b = objeto(d.busqueda), pf = objeto(d.perfil), docs = objeto(d.docs), ids = new Set();
   return {
     version: VERSION,
-    ajustes: { presupuesto: numero(aj.presupuesto), ingresos: numero(aj.ingresos), multiplo: unoDe(numero(aj.multiplo), [3, 3.5, 4], 3) },
+    ajustes: { presupuesto: numero(aj.presupuesto), ingresos: numero(aj.ingresos), ingresosOtro: numero(aj.ingresosOtro), multiplo: unoDe(numero(aj.multiplo), [3, 3.5, 4], 3) },
     busqueda: {
       tipo: unoDe(b.tipo, ["piso", "habitacion", "ambos"], "piso"),
       zonas: Array.isArray(b.zonas) ? ZONAS.map(z => z[0]).filter(id => b.zonas.includes(id)) : busquedaBase().zonas,
-      min: numero(b.min), max: numero(b.max), m2: numero(b.m2), hab: unoDe(numero(b.hab), [0, 1, 2, 3, 4], 0)
+      min: numero(b.min) || null, max: numero(b.max) || null, m2: numero(b.m2), hab: unoDe(numero(b.hab), [0, 1, 2, 3, 4], 0)
     },
     perfil: Object.fromEntries(["nombre", "trabajo", "contrato", "personas", "entrada", "sobre"].map(k => [k, texto(pf[k])])),
     docs: Object.fromEntries(DOCS.map(([k]) => [k, docs[k] === true])),
@@ -479,6 +497,11 @@ function normalizar(d) {
     })
   };
 }
+/* Otra pestaña ha guardado: se recogen sus datos para no pisarlos con los de esta */
+addEventListener("storage", e => {
+  if (e.key !== KEY && e.key !== null) return;
+  estado = cargar(); pintarBuscador(); pintar();
+});
 function guardar() {
   try { localStorage.setItem(KEY, JSON.stringify(estado)); memoria = null; }
   catch (e) { memoria = estado; aviso("No se pudo guardar en este navegador. Descarga una copia."); }
@@ -507,6 +530,8 @@ function ir() {
   pintar();
 }
 addEventListener("hashchange", ir);
+// El hash elige la sección: el enlace de salto solo debe mover el foco
+$(".skip").onclick = e => { e.preventDefault(); $("#contenido").focus(); };
 
 function pintar() {
   const n = estado.pisos.length;
@@ -531,7 +556,7 @@ $("#btnAjustes").onclick = () => {
 $("#btnCerrar").onclick = () => dlg.close();
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 $("#setBudget").addEventListener("input", e => {
-  const antes = estado.ajustes.presupuesto, nuevo = numOrNull(e.target.value);
+  const antes = estado.ajustes.presupuesto, nuevo = numOrNull(e.target.value) || null;
   estado.ajustes.presupuesto = nuevo;
   // El precio máximo del buscador sigue al presupuesto mientras ella no lo haya cambiado a mano
   if (estado.busqueda.max === null || estado.busqueda.max === antes) estado.busqueda.max = nuevo;
@@ -540,29 +565,37 @@ $("#setBudget").addEventListener("input", e => {
 $("#setIncome").addEventListener("input", e => { estado.ajustes.ingresos = numOrNull(e.target.value); guardar(); });
 
 /* ---------- Exportar / importar ---------- */
-$("#btnExport").onclick = () => {
-  const fecha = new Date().toISOString().slice(0, 10);
-  const blob = new Blob([JSON.stringify(estado, null, 2)], { type: "application/json" });
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `copia-alquiler-${fecha}.json` });
+function descargar(nombre, contenido) {
+  const blob = new Blob([contenido], { type: "application/json" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: nombre });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$("#btnExport").onclick = () => {
+  descargar(`copia-alquiler-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(estado, null, 2));
   aviso("Copia descargada.");
 };
+function olvidarDanado() {
+  danado = null; $("#avisoDanado").hidden = true;
+  try { localStorage.removeItem(KEY_DANADO); } catch (e) { /* almacenamiento bloqueado */ }
+}
+$("#btnDanado").onclick = () => { descargar("datos-danados.json", danado); aviso("Archivo descargado."); };
+$("#btnDescartar").onclick = () => { if (confirm("¿Eliminar los datos que no se pudieron leer? No se puede deshacer.")) olvidarDanado(); };
 $("#btnImport").onclick = () => $("#fileImport").click();
 $("#fileImport").onchange = async e => {
   const f = e.target.files[0]; e.target.value = "";
   if (!f) return;
   try {
     const datos = JSON.parse(await f.text());
-    if (!datos || typeof datos !== "object" || !("pisos" in datos || "ajustes" in datos)) throw 0;
+    if (!Array.isArray(objeto(datos).pisos)) throw 0;
     if (!confirm("Esto reemplazará los datos actuales por los de la copia. ¿Continuar?")) return;
-    estado = normalizar(datos); guardar(); pintar(); $("#setBudget").value = estado.ajustes.presupuesto ?? ""; $("#setIncome").value = estado.ajustes.ingresos ?? "";
+    estado = normalizar(datos); ultimoGenerado = null; guardar(); pintar(); $("#setBudget").value = estado.ajustes.presupuesto ?? ""; $("#setIncome").value = estado.ajustes.ingresos ?? "";
     aviso("Copia cargada.");
   } catch { aviso("Ese archivo no es una copia válida."); }
 };
 $("#btnBorrar").onclick = () => {
   if (!confirm("¿Borrar todos tus datos de este dispositivo? No se puede deshacer.")) return;
-  estado = vacio(); guardar(); pintar(); dlg.close(); aviso("Datos borrados.");
+  estado = vacio(); ultimoGenerado = null; olvidarDanado(); guardar(); pintar(); dlg.close(); aviso("Datos borrados.");
 };
 
 /* ---------- Buscador ---------- */
@@ -614,12 +647,13 @@ function pintarPortales() {
     { piso: "Piso entero", habitacion: "Habitación", ambos: "Piso o habitación" }[b.tipo],
     sel.length ? sel.map(nombreZona).join(", ") : "sin zona",
     b.max !== null ? `hasta ${eur(b.max)}` : null, b.min ? `desde ${eur(b.min)}` : null,
-    b.m2 ? `${b.m2} m² o más` : null, b.hab ? `${b.hab}+ habitaciones` : null
+    b.m2 ? `${b.m2} m² o más` : null, b.hab ? `${b.hab}+ dormitorios` : null
   ].filter(Boolean);
   $("#resumen").textContent = "Tu búsqueda: " + partes.join(" · ");
 
   const cont = $("#portales");
   if (!sel.length) { cont.innerHTML = `<div class="card warn">Marca al menos una zona.</div>`; return; }
+  if (b.min && b.max && b.min > b.max) { cont.innerHTML = `<div class="card warn">El precio mínimo es mayor que el máximo. Corrígelo para abrir los portales.</div>`; return; }
   const botonesPorZona = fn => sel.map(z => `<a class="btn ${sel.length > 1 ? "sec" : "primary"}" href="${esc(fn(z))}" target="_blank" rel="noopener noreferrer">${sel.length > 1 ? "Abrir " + esc(nombreZona(z)) : "Abrir Pararius"}</a>`).join("");
   const kamBtns = sel.map(z => `<a class="btn ${sel.length > 1 ? "sec" : "primary"}" href="${esc(urlKamernet(b, z))}" target="_blank" rel="noopener noreferrer">${sel.length > 1 ? "Abrir " + esc(nombreZona(z)) : "Abrir Kamernet"}</a>`).join("");
   const precioKam = [b.max !== null ? `precio máximo ${eur(b.max)}` : null, b.m2 ? `mínimo ${b.m2} m²` : null].filter(Boolean).join(" y ");
@@ -638,7 +672,7 @@ function pintarPortales() {
     <header><h3>Funda</h3><span class="tag">Neerlandés</span></header>
     ${b.tipo === "habitacion"
       ? `<div class="warn">Funda se centra en viviendas completas y su enlace no filtra por habitación. Para habitaciones usa Kamernet o Pararius.</div>`
-      : `<ul><li>Admite todas las zonas a la vez, precio, metros y habitaciones.</li>
+      : `<ul><li>Admite todas las zonas a la vez, precio, metros y dormitorios.</li>
          <li>Está en neerlandés: usa la traducción de tu navegador (Chrome: menú ⋮ › Traducir).</li></ul>
          <div class="row"><a class="btn primary" href="${esc(urlFunda(b))}" target="_blank" rel="noopener noreferrer">Abrir Funda</a></div>`}
   </article>
@@ -659,8 +693,8 @@ function guardarBusqueda() {
   const b = estado.busqueda;
   b.tipo = ($('input[name=tipo]:checked') || {}).value || "piso";
   b.zonas = $$("#zonas input:checked").map(i => i.value);
-  b.min = numOrNull($("#fMin").value);
-  b.max = numOrNull($("#fMax").value);
+  b.min = numOrNull($("#fMin").value) || null;
+  b.max = numOrNull($("#fMax").value) || null;
   b.m2 = numOrNull($("#fM2").value);
   b.hab = +$("#fHab").value || 0;
   guardar(); pintarPortales();
@@ -693,39 +727,110 @@ function parseNum(raw) {
 }
 const enRango = (n, a, b) => (n !== null && n >= a && n <= b ? n : null);
 
-/* Lee precio, gastos, fianza, metros, habitaciones y empadronamiento de un texto pegado (NL / EN / ES) */
+/* Palabras que dicen qué es una cantidad. Gana la primera regla que encaja, así «3x de huur» son ingresos y no alquiler */
+const CONCEPTOS = [
+  ["ingresos", "(?:x|times|keer|maal|veces)\\s+(?:the\\s+|de\\s+|el\\s+)?(?:monthly\\s+|kale\\s+)?(?:huur\\w*|rent|alquiler)\\b|\\b\\w*inkom\\w*|\\bincome|\\bingresos|\\bsalar\\w*"],
+  ["nada", "\\b(?:maand(?:en)?|months?|mes(?:es)?)['’]?s?\\s+(?:de\\s+|of\\s+)?(?:huur|rent|alquiler)\\b"], // «2 maanden huur» mide la fianza
+  ["fianza", "\\b(?:borg(?:som)?|waarborgsom|deposit|fianza|dep[oó]sito)"],
+  ["gastos", "\\b(?:servicekosten|service\\s?costs?|service\\s?charges?|gastos\\s(?:de\\s)?(?:comunidad|servicios?))"],
+  ["otro", "\\bfee\\b|\\bbemiddeling\\w*|\\bvoorschot|\\benerg\\w+"],
+  ["precio", "\\b(?:huurprijs|prijs|price|rent|rental\\sprice|alquiler|precio|huur)\\b"]
+];
+const RE_CONCEPTO = CONCEPTOS.map(([, re]) => "(" + re + ")").join("|");
+const conceptoDe = m => CONCEPTOS[m.slice(1, CONCEPTOS.length + 1).findIndex(x => x !== undefined)][0];
+const AL_MES = "(?:per\\s?maand|p\\/m|p\\.\\s?m\\.|pcm\\b|\\/\\s?(?:month|mes|mnd|maand)|al mes|por mes|per month|a month)";
+
+/* Todas las cantidades del texto, cada una con su concepto (o null si no está claro) */
+function leerCantidades(t) {
+  const n = "(\\d(?:[\\d.,]{0,11}\\d)?)"; // acaba en cifra: el punto final es de la frase
+  const re = new RegExp("(?:€|\\beuro?\\b)\\s{0,3}" + n + "|" + n + "\\s{0,3}(?:€|euros?\\b|eur\\b)|" + n + "(?=[\\s–-]{0,3}" + AL_MES + ")", "gi");
+  const detras = new RegExp("^(?:,[-–])?[ \\t]{0,3}(?:" + AL_MES + ")?[ \\t]{0,3}(?:(?:de|for|aan|voor|of)[ \\t])?(?:" + RE_CONCEPTO + ")", "i");
+  const salida = [];
+  let fin = 0;
+  for (const m of t.matchAll(re)) {
+    const hasta = m.index + m[0].length, antes = t.slice(Math.max(fin, m.index - 45), m.index), despues = t.slice(hasta, hasta + 50);
+    fin = hasta;
+    // Delante: la palabra más cercana dentro de la misma frase
+    const previas = [...antes.matchAll(new RegExp(RE_CONCEPTO, "gi"))].filter(x => conceptoDe(x) !== "nada");
+    const ultima = previas[previas.length - 1];
+    let tipo = null, pegada = false;
+    if (ultima) {
+      const hueco = antes.slice(ultima.index + ultima[0].length);
+      if (!/[.!?]\s/.test(hueco.replace(/\b(?:incl|excl|ca|min|max)\./gi, ""))) {
+        tipo = conceptoDe(ultima);
+        // «Huurprijs incl. servicekosten € 900» sigue siendo el alquiler
+        if (tipo === "gastos" && previas.some(x => conceptoDe(x) === "precio")) tipo = "precio";
+        pegada = !/[,+.;]/.test(hueco) && hueco.length <= 12;
+      }
+    }
+    // Detrás: «€ 75 servicekosten»
+    const sig = despues.match(detras);
+    if (!pegada && sig && conceptoDe(sig) !== "nada") tipo = conceptoDe(sig);
+    salida.push({ valor: parseNum(m[1] || m[2] || m[3]), tipo, alMes: new RegExp("^[\\s,–-]{0,4}" + AL_MES, "i").test(despues) });
+  }
+  return salida;
+}
+
+/* Lee precio, gastos, fianza, metros, dormitorios y empadronamiento de un texto pegado (NL / EN / ES) */
 function extraer(t) {
-  const r = {};
-  // Una cantidad puede ir como «€ 1.450» o como «1.450 €»
-  const cant = "(?:€\\s*(\\d[\\d.,]*)|(\\d[\\d.,]*)\\s*(?:€|euro\\b|eur\\b))";
-  // Primera cantidad que cuadre con el rango: así «agency fee € 150» o «per m² € 25» no tapan el alquiler
-  const primera = (re, min, max) => {
-    for (const m of t.matchAll(re)) { const n = enRango(parseNum(m[1] || m[2]), min, max); if (n !== null) return n; }
-    return null;
-  };
-  const dinero = (kw, min, max) => primera(new RegExp("\\b(?:" + kw + ")\\D{0,30}?" + cant, "gi"), min, max);
-  const precio = dinero("(?:huurprijs|prijs|price|rent|alquiler|precio|huur)\\b", 200, 10000) ??
-    primera(/(?:€\s*(\d[\d.,]*)|(\d[\d.,]*)\s*€?)\s*(?:per\s*maand|p\/m|\/\s*(?:month|mes|mnd|maand)|al mes|por mes|per month|a month)/gi, 200, 10000) ??
-    primera(new RegExp(cant, "gi"), 200, 10000);
+  t = t.slice(0, 20000);
+  const r = {}, cantidades = leerCantidades(t);
+  const primera = (cumple, min, max) => cantidades.filter(cumple).map(c => enRango(c.valor, min, max)).find(v => v !== null) ?? null;
+  const precio = primera(c => c.tipo === "precio", 200, 10000) ?? primera(c => !c.tipo && c.alMes, 200, 10000) ?? primera(c => !c.tipo, 200, 10000);
   if (precio !== null) r.precio = precio;
-  const gastos = dinero("servicekosten|service\\s*costs?|service\\s*charges?|gastos\\s*(?:de\\s*)?(?:comunidad|servicios?)", 1, 1000);
+  const gastos = primera(c => c.tipo === "gastos", 1, 1000);
   if (gastos !== null) r.gastos = gastos;
-  const fianza = dinero("borg|waarborgsom|deposit|fianza|dep[oó]sito", 50, 20000);
+  const fianza = primera(c => c.tipo === "fianza", 50, 20000);
   if (fianza !== null) r.fianza = fianza;
-  const mM2 = t.match(/(?:woonoppervlakte|living\s*(?:area|space)|surface|superficie|[áa]rea|oppervlakte)\D{0,20}?(\d{2,3})\s*(?:m2|m²|m\s?2)/i) ||
-              t.match(/(\d{2,3})\s*(?:m2|m²|m\s?2)/i);
+  const mM2 = t.match(/(?:woonoppervlakte|living\s?(?:area|space)|surface|superficie|[áa]rea|oppervlakte)\D{0,20}?(\d{2,3})(?:[.,]\d)?\s{0,3}(?:m2|m²|m\s2|sqm|sq\.?\s?m)/i) ||
+              t.match(/(?:^|[^\d.,])(\d{2,3})(?:[.,]\d)?\s{0,3}(?:m2|m²|m\s2|sqm|sq\.?\s?m)/i);
   if (mM2) r.m2 = enRango(+mM2[1], 8, 400);
-  const mHab = t.match(/(\d)\s*(?:slaapkamers?|bedrooms?|dormitorios?|alcobas?|habitaci[oó]nes?)/i) ||
-               t.match(/(?:slaapkamers?|bedrooms?|dormitorios?|alcobas?)\D{0,10}?(\d)/i);
-  if (mHab) r.hab = enRango(+mHab[1], 0, 9);
-  if (/(?:geen|niet)\s*(?:mogelijk\s*)?(?:inschrijving|registratie)|(?:inschrijving|registration|empadron\w*)\s*(?:is\s*)?(?:niet|not)\s*(?:mogelijk|possible|permitted|toegestaan|allowed|permitido)|no\s*(?:registration|empadron)/i.test(t)) r.emp = "no";
-  else if (/inschrijving\s*(?:\w+\s+){0,2}(?:is\s*)?(?:mogelijk|toegestaan)|registration\s*(?:is\s*)?(?:possible|allowed|permitted)|(?:can|may)\s*register|empadron\w*\s*(?:posible|permitido)/i.test(t)) r.emp = "si";
+  const NUM = { one: 1, two: 2, three: 3, four: 4, "één": 1, een: 1, twee: 2, drie: 3, vier: 4, un: 1, uno: 1, dos: 2, tres: 3, cuatro: 4 };
+  const cifra = "(?:^|[^\\p{L}\\d.,])(\\d|" + Object.keys(NUM).join("|") + ")[\\s-]{0,3}";
+  const aNum = s => NUM[s.toLowerCase()] ?? +s;
+  const mHab = t.match(new RegExp(cifra + "(?:slaapkamers?|bedrooms?|dormitorios?|alcobas?|habitaci[oó]n(?:es)?)", "iu")) ||
+               t.match(/(?:slaapkamers?|bedrooms?|dormitorios?|alcobas?)\s{0,3}[:\-–]?\s{0,3}(\d)(?![\d.,]*\d|\s*m)/i);
+  if (mHab) r.hab = aNum(mHab[1]);
+  else {
+    // En neerlandés «3 kamers» cuenta también el salón
+    const mKam = t.match(new RegExp(cifra + "kamer(?:s\\b|appartement|woning)", "iu"));
+    if (mKam && aNum(mKam[1]) >= 2) { r.hab = aNum(mKam[1]) - 1; r.kamers = aNum(mKam[1]); }
+  }
+  const emp = leerEmpadronamiento(t);
+  if (emp) r.emp = emp;
   return r;
+}
+
+/* Frase a frase. Ante la duda o si el texto se contradice, no dice nada: un «sí» falso es peor que un «sin confirmar» */
+function leerEmpadronamiento(t) {
+  let si = false, no = false;
+  for (const f of t.replace(/,?\s(?:helaas|unfortunately|lamentablemente)\b,?/gi, " ").split(/[.,;!?\n]+|\s(?:en|and|y|maar|but|pero)\s/i)) {
+    const tramite = /inschrijving|registrati(?:on|e)\b|empadron|inschrijven\s(?:is\s)?(?:\w+\s){0,2}mogelijk/i.test(f);
+    const verbo = /\bregister\b|inschrijven/i.test(f);
+    if (!(tramite || verbo)) continue;
+    // Otras inscripciones: tasas, visitas, la propia web o la cámara de comercio
+    if (/(?:registration|registratie|inschrijving)\s(?:fee|costs?|kosten)|bezichtiging|viewing|visita|\bkvk\b|zakelijk|business|website|online/i.test(f)) continue;
+    if (/(?:geen|no|not\san?|sin)\s(?:enkel\s)?(?:probleem|problem|issue|problema)/i.test(f)) si = true;
+    else if (/\b(?:geen|niet|nee|zonder|no|not|cannot|can['’]?t|impossible|without|unable|sin|imposible)\b|onmogelijk/i.test(f)) no = true;
+    else if (/\b(?:only|alleen|enkel|solo|after)\b/i.test(f)) continue; // con condiciones: que lo pregunte
+    // «You can register» a secas puede ser apuntarse a la web: exige que hable de la dirección o del ayuntamiento
+    else if (tramite ? /mogelijk|toegestaan|possible|allowed|permitted|posible|permit|puede|\b(?:ja|yes|can|may)\b|:\s?s[ií](?![a-z])/i.test(f)
+                     : /\b(?:can|may|kunt|kan|mag)\b/i.test(f) && /address|adres|municipal|gemeente|\bBRP\b/i.test(f)) si = true;
+  }
+  return si === no ? null : si ? "si" : "no";
 }
 
 /* Solo aceptamos enlaces http(s) */
 function urlSegura(u) {
   try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch { return null; }
+}
+/* Para reconocer el mismo anuncio aunque cambien el ancla, la barra final o los parámetros de seguimiento */
+function claveUrl(u) {
+  try {
+    const x = new URL(u);
+    [...x.searchParams.keys()].filter(k => /^(utm_|fbclid|gclid)/.test(k)).forEach(k => x.searchParams.delete(k));
+    return x.host.replace(/^www\./, "") + x.pathname.replace(/\/$/, "") + x.search;
+  } catch { return ""; }
 }
 function tituloDesdeUrl(u) {
   try {
@@ -736,6 +841,9 @@ function tituloDesdeUrl(u) {
 
 /* --- Formulario --- */
 const dlgPiso = $("#dlgPiso");
+let formInicial = "", autorrelleno = {};
+const valoresForm = () => JSON.stringify($$("input,textarea,select", $("#formPiso")).map(i => i.value));
+const puedeCerrar = () => valoresForm() === formInicial || confirm("No has guardado este piso. ¿Cerrar y perder lo que has escrito?");
 $("#pEstado").innerHTML = ESTADOS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
 function abrirForm(p) {
   editandoId = p ? p.id : null;
@@ -746,27 +854,34 @@ function abrirForm(p) {
   $("#pM2").value = p?.m2 ?? ""; $("#pHab").value = p?.hab ?? "";
   $("#pEstado").value = p?.estado || "guardado"; $("#pEmp").value = p?.emp || "?";
   $("#pNotas").value = p?.notas || "";
+  formInicial = valoresForm(); autorrelleno = {};
   dlgPiso.showModal();
 }
 $("#btnNuevoPiso").onclick = () => abrirForm(null);
-$("#pCerrar").onclick = $("#pCancelar").onclick = () => dlgPiso.close();
-dlgPiso.addEventListener("click", e => { if (e.target === dlgPiso) dlgPiso.close(); });
+$("#pCerrar").onclick = $("#pCancelar").onclick = () => { if (puedeCerrar()) dlgPiso.close(); };
+// Escape o gesto «atrás». Tocar fuera no cierra: en el móvil es fácil hacerlo sin querer
+dlgPiso.addEventListener("cancel", e => { if (!puedeCerrar()) e.preventDefault(); });
 
 $("#pExtraer").onclick = () => {
   const texto = $("#pTexto").value.trim();
   if (!texto) { $("#pExtraido").textContent = "Pega primero el texto del anuncio."; return; }
+  // Lo que puso la lectura anterior y nadie ha tocado se vacía: no debe mezclarse con este anuncio
+  for (const [id, v] of Object.entries(autorrelleno)) if ($("#" + id).value === v) $("#" + id).value = id === "pEmp" ? "?" : "";
+  autorrelleno = {};
   const r = extraer(texto);
-  const campos = [["precio", "pPrecio", "precio"], ["gastos", "pGastos", "gastos"], ["fianza", "pFianza", "fianza"], ["m2", "pM2", "metros"], ["hab", "pHab", "habitaciones"]];
+  let notaKamers = "";
+  const campos = [["precio", "pPrecio", "precio"], ["gastos", "pGastos", "gastos"], ["fianza", "pFianza", "fianza"], ["m2", "pM2", "metros"], ["hab", "pHab", "dormitorios"]];
   const hallados = [], faltan = [];
+  if (r.kamers) notaKamers = `«${r.kamers} kamers» cuenta el salón: he puesto ${r.hab} ${r.hab === 1 ? "dormitorio" : "dormitorios"}. `;
   for (const [k, id, nombre] of campos) {
-    if (r[k] !== undefined && r[k] !== null) { $("#" + id).value = r[k]; hallados.push(nombre); }
+    if (r[k] !== undefined && r[k] !== null) { $("#" + id).value = r[k]; autorrelleno[id] = $("#" + id).value; hallados.push(nombre); }
     else if (k === "precio" || k === "m2" || k === "hab") faltan.push(nombre);
   }
-  if (r.emp) { $("#pEmp").value = r.emp; hallados.push("empadronamiento"); }
+  if (r.emp) { $("#pEmp").value = autorrelleno.pEmp = r.emp; hallados.push("empadronamiento"); }
   if (!$("#pTit").value.trim()) $("#pTit").value = tituloDesdeUrl($("#pUrl").value);
   $("#pExtraido").textContent =
     (hallados.length ? "Encontrado: " + hallados.join(", ") + ". " : "No he encontrado nada. ") +
-    (faltan.length ? "Falta: " + faltan.join(", ") + ". " : "") + "Revisa los datos: pueden estar mal.";
+    (faltan.length ? "Falta: " + faltan.join(", ") + ". " : "") + notaKamers + "Revisa los datos: pueden estar mal.";
 };
 
 $("#formPiso").addEventListener("submit", e => {
@@ -774,7 +889,11 @@ $("#formPiso").addEventListener("submit", e => {
   const urlTxt = $("#pUrl").value.trim();
   const url = urlTxt ? urlSegura(urlTxt) : "";
   if (urlTxt && !url) { aviso("El enlace debe empezar por http:// o https://"); $("#pUrl").focus(); return; }
+  const malo = $$("input[type=number]", e.target).find(i => i.validity.badInput || i.validity.rangeUnderflow || i.validity.rangeOverflow);
+  if (malo) { aviso("Revisa el número marcado: no es válido."); malo.focus(); return; }
   const titulo = $("#pTit").value.trim() || tituloDesdeUrl(urlTxt) || "Piso sin nombre";
+  const repe = url && estado.pisos.find(x => x.id !== editandoId && claveUrl(x.url) === claveUrl(url));
+  if (repe && !confirm(`Ya tienes este anuncio guardado como «${repe.titulo}». ¿Guardarlo otra vez?`)) return;
   const datos = {
     titulo, url: url || "", precio: numOrNull($("#pPrecio").value), gastos: numOrNull($("#pGastos").value),
     fianza: numOrNull($("#pFianza").value), m2: numOrNull($("#pM2").value), hab: numOrNull($("#pHab").value),
@@ -812,8 +931,9 @@ function pintarPisos() {
     else if (p.emp === "no") badges.push(`<span class="badge no">No permite empadronarse</span>`);
     else badges.push(`<span class="badge warn">Empadronamiento sin confirmar</span>`);
     if (pres && p.precio && p.precio + (p.gastos || 0) > pres) badges.push(`<span class="badge no">Por encima de tu presupuesto</span>`);
+    badges.push(avisoFianza(p));
     const datos = [
-      p.m2 ? `${p.m2} m²` : null, p.hab !== null && p.hab !== undefined ? `${p.hab} hab.` : null,
+      p.m2 ? `${p.m2} m²` : null, p.hab !== null && p.hab !== undefined ? `${p.hab} dorm.` : null,
       p.m2 && p.precio ? `${eur(Math.round(p.precio / p.m2))}/m²` : null,
       p.gastos ? `+ ${eur(p.gastos)} gastos` : null, p.fianza ? `fianza ${eur(p.fianza)}` : null
     ].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("");
@@ -850,6 +970,9 @@ $("#v-pisos").addEventListener("change", e => {
 /* ---------- Comparador ---------- */
 let cmpOrden = "total", cmpDescartados = false;
 
+/* Máximo legal en contratos desde el 1-7-2023: 2 meses de alquiler base (Wet goed verhuurderschap) */
+const avisoFianza = p => (p.precio && p.fianza > p.precio * 2 ? `<span class="badge no">Fianza ilegal: el máximo son 2 meses (${eur(p.precio * 2)})</span>` : "");
+
 /* Cálculo de un piso. mult = veces el alquiler que suelen pedir; ingresos = brutos mensuales de ella */
 function calcular(p, mult, ingresos) {
   const gastos = p.gastos || 0;
@@ -868,9 +991,9 @@ function calcular(p, mult, ingresos) {
 }
 
 function pintarComparar() {
-  const ingresos = estado.ajustes.ingresos, mult = estado.ajustes.multiplo || 3;
+  const propios = estado.ajustes.ingresos, ingresos = ingresosTotales(), mult = estado.ajustes.multiplo || 3;
   const act = document.activeElement;
-  if (act !== $("#cIngresos")) $("#cIngresos").value = ingresos ?? "";
+  if (act !== $("#cIngresos")) $("#cIngresos").value = propios ?? "";
   $("#cMult").value = String(mult);
   $("#cOrden").value = cmpOrden; $("#cDescartados").checked = cmpDescartados;
 
@@ -887,7 +1010,8 @@ function pintarComparar() {
   else datos.sort((a, b) => (b.p.creado || "").localeCompare(a.p.creado || ""));
 
   const pres = estado.ajustes.presupuesto;
-  const aviso0 = ingresos ? "" : `<div class="card warn">Escribe tus ingresos brutos arriba para ver si cumples lo que piden.</div>`;
+  const suma = ingresos && ingresos !== propios ? `<p class="hint">Cuento ${eur(ingresos)} al mes: tus ingresos y los de quien paga contigo (en Mensajes › Mis datos).</p>` : "";
+  const aviso0 = ingresos ? suma : `<div class="card warn">Escribe tus ingresos brutos arriba para ver si cumples lo que piden.</div>`;
   const tarjetas = datos.map(({ p, c }) => {
     let ing;
     if (c.cumple === null) ing = `<div class="estado-ing nd">Pedirán unos ${eur(c.minIng)} brutos al mes.</div>`;
@@ -898,7 +1022,7 @@ function pintarComparar() {
     const emp = p.emp === "si" ? `<span class="badge ok">Permite empadronarse</span>` : p.emp === "no" ? `<span class="badge no">No permite empadronarse</span>` : `<span class="badge warn">Empadronamiento sin confirmar</span>`;
     return `<article class="card cmp">
       <h3 style="margin:0 0 6px">${esc(p.titulo)}</h3>
-      <div class="badges"><span class="badge">${est}</span>${emp}${sobrePres}</div>
+      <div class="badges"><span class="badge">${est}</span>${emp}${sobrePres}${avisoFianza(p)}</div>
       <dl>
         <dt>Alquiler</dt><dd>${eur(p.precio)}</dd>
         <dt>Gastos (servicekosten)</dt><dd>${c.gastos ? eur(c.gastos) : "—"}</dd>
@@ -931,6 +1055,18 @@ const FALTA = { // texto de relleno visible cuando falta un dato
   entrada: { nl: "datum", en: "date", es: "fecha" }
 };
 
+/* Lo que entra en casa: lo suyo y, si van varias personas, lo de quien paga con ella */
+function ingresosTotales() {
+  const a = estado.ajustes;
+  return (a.ingresos || 0) + (+estado.perfil.personas > 1 ? a.ingresosOtro || 0 : 0) || null;
+}
+/* Fecha de entrada, o null si falta, no es válida o ya ha pasado */
+function fechaEntrada(v) {
+  const d = new Date(v + "T12:00:00"), hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  return v && !isNaN(d) && d >= hoy ? d : null;
+}
+
 /* Reúne los datos con los que se rellenan las plantillas, para un idioma concreto */
 function contextoMensaje(lang) {
   const pf = estado.perfil, aj = estado.ajustes;
@@ -939,7 +1075,8 @@ function contextoMensaje(lang) {
   const num = n => Number(n).toLocaleString(LOC[lang], { useGrouping: "always", maximumFractionDigits: 1 });
   const piso = estado.pisos.find(p => p.id === $("#mPiso").value);
   const mult = aj.multiplo || 3;
-  const n = +pf.personas || 1;
+  const n = +pf.personas || 1, ingresos = ingresosTotales();
+  const entrada = fechaEntrada(pf.entrada);
   const personas = lang === "nl" ? (n === 1 ? "1 persoon" : `${n} personen`) : lang === "en" ? (n === 1 ? "1 person" : `${n} people`) : (n === 1 ? "1 persona" : `${n} personas`);
   return {
     faltan,
@@ -950,10 +1087,10 @@ function contextoMensaje(lang) {
       return lang === "en" && !/^\[|^(a|an|the)\s/i.test(t) ? (/^[aeiou]/i.test(t) ? "an " : "a ") + t : t;
     })(),
     contrato: CONTRATOS[pf.contrato]?.[lang] || "",
-    ingresos: aj.ingresos ? num(aj.ingresos) : "",
+    ingresos: ingresos ? num(ingresos) : "", juntos: !!(aj.ingresos && ingresos > aj.ingresos),
     mult: num(mult),
-    cumple: !!(piso?.precio && aj.ingresos && aj.ingresos >= piso.precio * mult),
-    entrada: dato("entrada", pf.entrada ? new Date(pf.entrada + "T12:00:00").toLocaleDateString(LOC[lang], { day: "numeric", month: "long", year: "numeric" }) : ""),
+    cumple: !!(piso?.precio && ingresos && ingresos >= piso.precio * mult),
+    entrada: dato("entrada", entrada ? entrada.toLocaleDateString(LOC[lang], { day: "numeric", month: "long", year: "numeric" }) : ""),
     personas, sobre: (pf.sobre || "").trim(),
     adres: piso ? piso.titulo : "", url: piso?.url || ""
   };
@@ -968,9 +1105,9 @@ function plantilla(tipo, lang, c) {
         asunto: c.adres ? `Interesse in ${c.adres}` : "Interesse in uw huurwoning",
         l: ["Geachte heer/mevrouw,",
           `Met veel interesse las ik uw advertentie${c.adres ? ` voor ${c.adres}` : ""}${c.url ? ` (${c.url})` : ""}. Is de woning nog beschikbaar? Ik zou graag een bezichtiging plannen.`,
-          `Even kort over mij: ik ben ${c.nombre} en ik werk als ${c.trabajo}${c.contrato ? ` (${c.contrato})` : ""}.${c.ingresos ? ` Mijn bruto maandinkomen is € ${c.ingresos}${c.cumple ? `, meer dan ${c.mult} keer de huurprijs` : ""}.` : ""}`,
+          `Even kort over mij: ik ben ${c.nombre} en ik werk als ${c.trabajo}${c.contrato ? ` (${c.contrato})` : ""}.${c.ingresos ? ` ${c.juntos ? "Ons gezamenlijke" : "Mijn"} bruto maandinkomen is € ${c.ingresos}${c.cumple ? `, minstens ${c.mult} keer de huurprijs` : ""}.` : ""}`,
           `Ik zoek een woning vanaf ${c.entrada} voor ${c.personas}.`,
-          "Ik kan direct een kopie van mijn identiteitsbewijs, arbeidscontract, recente loonstroken en een werkgeversverklaring aanleveren.",
+          "Na de bezichtiging kan ik snel de nodige documenten aanleveren, zoals mijn arbeidscontract, recente loonstroken en een werkgeversverklaring.",
           "Kunt u mij ook laten weten of inschrijving op het adres (BRP) mogelijk is en hoe hoog de servicekosten zijn?",
           "Ik hoor graag van u.", `Met vriendelijke groet,\n${c.nombre}`]
       }),
@@ -978,9 +1115,9 @@ function plantilla(tipo, lang, c) {
         asunto: c.adres ? `Interested in ${c.adres}` : "Interested in your rental property",
         l: ["Dear Sir or Madam,",
           `I was very interested to see your listing${c.adres ? ` for ${c.adres}` : ""}${c.url ? ` (${c.url})` : ""}. Is it still available? I would like to arrange a viewing.`,
-          `A little about me: my name is ${c.nombre} and I work as ${c.trabajo}${c.contrato ? ` (${c.contrato})` : ""}.${c.ingresos ? ` My gross monthly income is €${c.ingresos}${c.cumple ? `, which is more than ${c.mult} times the monthly rent` : ""}.` : ""}`,
+          `A little about me: my name is ${c.nombre} and I work as ${c.trabajo}${c.contrato ? ` (${c.contrato})` : ""}.${c.ingresos ? ` ${c.juntos ? "Our combined" : "My"} gross monthly income is €${c.ingresos}${c.cumple ? `, which is at least ${c.mult} times the monthly rent` : ""}.` : ""}`,
           `I am looking for a home from ${c.entrada} for ${c.personas}.`,
-          "I can provide a copy of my ID, employment contract, recent payslips and an employer's statement straight away.",
+          "After the viewing I can quickly provide the necessary documents, such as my employment contract, recent payslips and an employer's statement.",
           "Could you also let me know whether registration at the address (BRP) is possible, and what the service costs are?",
           "I look forward to hearing from you.", `Kind regards,\n${c.nombre}`]
       }),
@@ -988,9 +1125,9 @@ function plantilla(tipo, lang, c) {
         asunto: c.adres ? `Interés en ${c.adres}` : "Interés en su vivienda en alquiler",
         l: ["Estimado/a señor/a:",
           `Vi con mucho interés su anuncio${c.adres ? ` de ${c.adres}` : ""}${c.url ? ` (${c.url})` : ""}. ¿Sigue disponible? Me gustaría concertar una visita.`,
-          `Un poco sobre mí: me llamo ${c.nombre} y trabajo como ${c.trabajo}${c.contrato ? ` (${c.contrato})` : ""}.${c.ingresos ? ` Mis ingresos brutos mensuales son de ${c.ingresos} €${c.cumple ? `, más de ${c.mult} veces el alquiler` : ""}.` : ""}`,
+          `Un poco sobre mí: me llamo ${c.nombre} y trabajo como ${c.trabajo}${c.contrato ? ` (${c.contrato})` : ""}.${c.ingresos ? ` ${c.juntos ? "Nuestros ingresos brutos mensuales sumados" : "Mis ingresos brutos mensuales"} son de ${c.ingresos} €${c.cumple ? `, al menos ${c.mult} veces el alquiler` : ""}.` : ""}`,
           `Busco vivienda desde el ${c.entrada} para ${c.personas}.`,
-          "Puedo enviar enseguida copia de mi documento de identidad, contrato de trabajo, nóminas recientes y una carta de la empresa.",
+          "Después de la visita puedo enviar rápidamente los documentos necesarios, como mi contrato de trabajo, nóminas recientes y una carta de la empresa.",
           "¿Podría decirme también si se puede empadronar en la dirección (BRP) y cuánto son los gastos de servicio?",
           "Quedo a la espera de su respuesta.", `Un saludo,\n${c.nombre}`]
       })
@@ -1029,17 +1166,20 @@ function plantilla(tipo, lang, c) {
   return { asunto: r.asunto, cuerpo: r.l.join("\n\n") };
 }
 
+let ultimoGenerado = null;
 function pintarMensaje() {
   const pf = estado.perfil;
   const tipo = $("input[name=msgTipo]:checked").value, lang = $("input[name=msgLang]:checked").value;
   const c = contextoMensaje(lang), ces = contextoMensaje("es");
   const m = plantilla(tipo, lang, c), es = plantilla(tipo, "es", ces);
-  $("#mAsunto").value = m.asunto; $("#mCuerpo").value = m.cuerpo;
+  // Solo se reescribe si cambia lo generado: así los retoques a mano sobreviven al cambiar de pestaña
+  const generado = lang + m.asunto + m.cuerpo;
+  if (generado !== ultimoGenerado) { $("#mAsunto").value = m.asunto; $("#mCuerpo").value = m.cuerpo; ultimoGenerado = generado; }
   $("#mAsunto").lang = $("#mCuerpo").lang = lang;
   $("#mEs").textContent = `Asunto: ${es.asunto}\n\n${es.cuerpo}`;
   const f = $("#mFaltan");
   f.hidden = !c.faltan.length;
-  if (c.faltan.length) f.textContent = "Rellena en «Mis datos para los mensajes»: " + c.faltan.map(k => FALTA[k].es).join(", ") + ". Ahora el mensaje tiene huecos entre corchetes.";
+  if (c.faltan.length) f.textContent = "Rellena en «Mis datos para los mensajes»: " + c.faltan.map(k => k === "entrada" ? (pf.entrada ? "fecha de entrada (la que pusiste ya ha pasado)" : "fecha de entrada") : FALTA[k].es).join(", ") + ". Ahora el mensaje tiene huecos entre corchetes.";
 }
 
 function pintarPerfil() {
@@ -1047,6 +1187,8 @@ function pintarPerfil() {
   $("#mNombre").value = pf.nombre || ""; $("#mTrabajo").value = pf.trabajo || ""; $("#mContrato").value = pf.contrato || "";
   $("#mPersonas").value = String(pf.personas || 1); $("#mEntrada").value = pf.entrada || ""; $("#mSobre").value = pf.sobre || "";
   if (document.activeElement !== $("#mIng")) $("#mIng").value = estado.ajustes.ingresos ?? "";
+  $("#campoIngOtro").hidden = !(+pf.personas > 1);
+  if (document.activeElement !== $("#mIngOtro")) $("#mIngOtro").value = estado.ajustes.ingresosOtro ?? "";
   const sel = $("#mPiso"), previo = sel.value;
   sel.innerHTML = `<option value="">Sin piso concreto</option>` +
     estado.pisos.filter(p => p.estado !== "descartado").map(p => `<option value="${esc(p.id)}">${esc(p.titulo)}${p.precio ? " · " + eur(p.precio) : ""}</option>`).join("");
@@ -1065,6 +1207,8 @@ async function copiar(texto, msg) {
 [["#mNombre", "nombre"], ["#mTrabajo", "trabajo"], ["#mContrato", "contrato"], ["#mPersonas", "personas"], ["#mEntrada", "entrada"], ["#mSobre", "sobre"]]
   .forEach(([sel, k]) => $(sel).addEventListener("input", e => { estado.perfil[k] = e.target.value; guardar(); pintarMensaje(); }));
 $("#mIng").addEventListener("input", e => { estado.ajustes.ingresos = numOrNull(e.target.value); guardar(); pintarMensaje(); pintarComparar(); });
+$("#mIngOtro").addEventListener("input", e => { estado.ajustes.ingresosOtro = numOrNull(e.target.value); guardar(); pintarMensaje(); });
+$("#mPersonas").addEventListener("change", pintarPerfil);
 $("#mPiso").addEventListener("change", pintarMensaje);
 $$("input[name=msgTipo],input[name=msgLang]").forEach(r => r.addEventListener("change", pintarMensaje));
 $("#mCopiar").onclick = () => copiar($("#mCuerpo").value, "Mensaje copiado.");
@@ -1177,6 +1321,7 @@ $("#listaAvisos").innerHTML =
   `<div class="note">Consejo: activa avisos en varios sitios a la vez y responde en los primeros minutos. Usa los mensajes de la pestaña Mensajes para ir más rápido.</div>`;
 
 estado = cargar();
+$("#avisoDanado").hidden = !danado;
 $("#detPerfil").open = !estado.perfil.nombre;
 pintarGlosario();
 pintarBuscador();
