@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fff8f1">
+<title>Mi casa en Ámsterdam</title>
+<meta name="description" content="Guía y herramientas para buscar alquiler en Ámsterdam y alrededores, en español.">
+<style>
+:root{
+  --bg:#fbf7f2; --surface:#ffffff; --surface-2:#f4ede4; --ink:#1d2433; --ink-2:#4b5565; --line:#e6ddd0;
+  --accent:#c2410c; --accent-ink:#ffffff; --accent-soft:#ffe8d9; --blue:#1c5d99;
+  --ok:#2b8a3e; --warn:#b7791f; --bad:#c92a2a;
+  --r:16px; --r-sm:10px; --shadow:0 1px 2px rgba(29,36,51,.06),0 6px 18px rgba(29,36,51,.06);
+  --nav-h:64px;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#15181f; --surface:#1e232d; --surface-2:#262c38; --ink:#eef0f4; --ink-2:#b4bccb; --line:#323a49;
+    --accent:#ff8a4c; --accent-ink:#1a1206; --accent-soft:#3a2517; --blue:#6db3f2; --bad:#ff8f8f; --ok:#6fd08a; --warn:#e6b24a; --shadow:none;}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.5;
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px)}
+h1,h2,h3{line-height:1.2;margin:0 0 .5em}
+h2{font-size:1.45rem} h3{font-size:1.1rem}
+p{margin:0 0 .8em}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:99}
+.skip:focus{left:8px}
+
+/* Cabecera */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.05rem}
+.brand .logo{width:34px;height:34px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.brand-txt{margin:0;font-size:inherit;font-weight:inherit;line-height:1.25}
+.brand small{display:block;font-weight:500;color:var(--ink-2);font-size:.78rem}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  display:grid;place-items:center;cursor:pointer}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* Contenido */
+main{max-width:760px;margin:0 auto;padding:18px 16px}
+.view[hidden]{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.lead{color:var(--ink-2)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:.82rem;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0 0}
+.stat{background:var(--surface-2);border-radius:var(--r-sm);padding:10px 12px}
+.stat b{display:block;font-size:1.3rem}
+.stat span{font-size:.85rem;color:var(--ink-2)}
+
+/* Formularios */
+label{display:block;font-weight:600;margin:0 0 6px}
+.hint{display:block;font-weight:400;color:var(--ink-2);font-size:.88rem;margin-top:4px}
+input[type=text],input[type=number],input[type=url],select,textarea{
+  width:100%;min-height:48px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--surface);
+  border:1.5px solid var(--line);border-radius:var(--r-sm)}
+.field{margin-bottom:14px}
+.money{position:relative}
+.money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-2)}
+.money input{padding-left:30px}
+.btn{min-height:48px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+  font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row>.btn{flex:1 1 150px}
+
+/* Buscador */
+fieldset{border:0;padding:0;margin:0 0 16px;min-width:0}
+legend{font-weight:600;padding:0;margin-bottom:8px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg legend{grid-column:1/-1}
+.seg label,.chips label{margin:0;font-weight:600;cursor:pointer}
+.seg input,.chips input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:grid;place-items:center;text-align:center;min-height:48px;padding:6px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);font-size:.95rem}
+.seg input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chips #zonas{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:99px;background:var(--surface)}
+.chips input:checked+span{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.seg input:focus-visible+span,.chips input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.portal{display:flex;flex-direction:column;gap:10px}
+.portal header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.portal h3{margin:0;font-size:1.15rem}
+.tag{font-size:.78rem;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--surface-2);color:var(--ink-2)}
+.tag.es{background:#e1f5e6;color:#1f6b33}
+@media (prefers-color-scheme:dark){.tag.es{background:#1d3a26;color:#8fe0a4}}
+.portal ul{margin:0;padding-left:1.2em;color:var(--ink-2);font-size:.92rem}
+.portal .btn{text-decoration:none}
+.portal .btn.sec{font-size:.95rem;min-height:44px}
+.warn{background:var(--accent-soft);border-radius:var(--r-sm);padding:10px 12px;font-size:.92rem}
+
+/* Mis pisos */
+.filtros{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.filtros button{flex:0 0 auto;min-height:44px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.filtros button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.piso h3{margin:0 0 2px;font-size:1.1rem;overflow-wrap:anywhere}
+.piso .precio{font-size:1.5rem;font-weight:800}
+.piso .precio small{font-size:.85rem;font-weight:500;color:var(--ink-2)}
+.datos{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--ink-2);font-size:.95rem;margin:6px 0 10px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.badge{font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--surface-2);color:var(--ink-2)}
+.badge.ok{background:#e1f5e6;color:#1f6b33}.badge.no{background:#fde4e4;color:#a12020}.badge.warn{background:#fff1d6;color:#8a5a00}
+@media (prefers-color-scheme:dark){.badge.ok{background:#1d3a26;color:#8fe0a4}.badge.no{background:#432020;color:#ffa8a8}.badge.warn{background:#41310f;color:#ffd27a}}
+.piso.descartado h3,.piso.descartado .precio,.piso.descartado .datos{opacity:.6}
+.piso .acciones{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.piso .acciones .btn{min-height:44px;padding:6px 14px;font-size:.95rem;text-decoration:none}
+.piso .acciones select{width:auto;min-height:44px;flex:1 1 140px}
+.vacio{text-align:center;color:var(--ink-2);padding:28px 12px}
+
+/* Comparador */
+.check{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-weight:500;min-height:44px}
+.check input{width:22px;height:22px;accent-color:var(--accent)}
+.cmp-grid{display:grid;gap:14px}
+.cmp dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:10px 0 0}
+.cmp dt{color:var(--ink-2)}
+.cmp dd{margin:0;text-align:right;font-weight:600}
+.cmp dd.big{font-size:1.25rem;font-weight:800}
+.cmp .sep{border-top:1px dashed var(--line);padding-top:10px;margin-top:4px}
+.est{font-weight:400;color:var(--ink-2);font-size:.85rem}
+.cmp .estado-ing{margin-top:12px;padding:10px 12px;border-radius:var(--r-sm);font-weight:600}
+.cmp .estado-ing.ok{background:#e1f5e6;color:#1f6b33}.cmp .estado-ing.no{background:#fde4e4;color:#a12020}.cmp .estado-ing.nd{background:var(--surface-2);color:var(--ink-2)}
+@media (prefers-color-scheme:dark){.cmp .estado-ing.ok{background:#1d3a26;color:#8fe0a4}.cmp .estado-ing.no{background:#432020;color:#ffa8a8}}
+@media (min-width:768px){.cmp-grid{grid-template-columns:1fr 1fr}}
+
+/* Mensajes */
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details.card>summary{font-size:1.05rem}
+.gloss{white-space:pre-wrap;font:inherit;background:var(--surface-2);padding:12px;border-radius:var(--r-sm);margin:8px 0 0;color:var(--ink-2)}
+textarea#mCuerpo{line-height:1.45}
+.warn{margin:0 0 14px}
+
+/* Ayuda */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+input[type=search]{width:100%;min-height:48px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-sm)}
+.gcat{margin:14px 0 4px;font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent)}
+.term{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.term b{overflow-wrap:anywhere}.term span{color:var(--ink-2)}
+.checklist,.plain{list-style:none;margin:0;padding:0}
+.checklist label{display:flex;align-items:flex-start;gap:12px;font-weight:500;padding:10px 0;margin:0;min-height:44px;cursor:pointer}
+.checklist input{width:22px;height:22px;margin-top:2px;flex:0 0 auto;accent-color:var(--accent)}
+.plain li{padding:8px 0;border-bottom:1px solid var(--line)}
+.sub{margin:16px 0 6px;font-size:1rem}
+.bul{margin:0 0 6px;padding-left:1.2em}.bul li{margin:6px 0}
+.note{background:var(--surface-2);border-radius:var(--r-sm);padding:10px 12px;font-size:.93rem;margin:10px 0}
+.note.bad{background:#fde4e4;color:#7a1818}
+@media (prefers-color-scheme:dark){.note.bad{background:#432020;color:#ffc9c9}}
+
+/* Barra inferior */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.nav a{min-height:var(--nav-h);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:.72rem;font-weight:600;color:var(--ink-2);text-decoration:none}
+.nav a[aria-current=page]{color:var(--accent)}
+.nav a[aria-current=page] svg{stroke-width:2.4}
+
+/* Ajustes */
+dialog{border:none;border-radius:20px;padding:0;width:min(560px,calc(100% - 24px));max-height:90vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,12,18,.55)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
+.dlg-head h2{margin:0;font-size:1.2rem}
+.dlg-body{padding:16px;overflow:auto}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:60;max-width:90%;box-shadow:var(--shadow)}
+.toast[hidden]{display:none}
+
+/* Tablet y mayor: barra lateral */
+@media (min-width:768px){
+  body{padding-bottom:24px;padding-left:96px}
+  .nav{top:0;right:auto;width:96px;grid-template-columns:1fr;align-content:start;padding-top:84px;border-top:none;border-right:1px solid var(--line)}
+  .nav a{min-height:76px;font-size:.78rem}
+  .top{margin-left:-96px;padding-left:112px}
+  .toast{bottom:24px}
+  .stats{grid-template-columns:repeat(4,1fr)}
+}
+@media (prefers-reduced-motion:no-preference){.view{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>
+    <h1 class="brand-txt">Mi casa en Ámsterdam<small>Buscar alquiler, paso a paso</small></h1>
+  </div>
+  <button class="icon-btn" id="btnAjustes" aria-label="Ajustes y copia de seguridad">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+  </button>
+</header>
+
+<main id="contenido" tabindex="-1">
+  <section class="view" id="v-buscar" data-title="Buscar" hidden>
+    <h2>Buscar</h2>
+    <p class="lead">Dime qué buscas y abre cada portal con tus filtros ya puestos. Los anuncios los ves en el portal: esta página no los copia.</p>
+
+    <div class="card">
+      <fieldset class="seg" aria-label="Tipo de vivienda">
+        <legend>¿Qué buscas?</legend>
+        <label><input type="radio" name="tipo" value="piso"><span>Piso entero</span></label>
+        <label><input type="radio" name="tipo" value="habitacion"><span>Habitación</span></label>
+        <label><input type="radio" name="tipo" value="ambos"><span>Ambos</span></label>
+      </fieldset>
+
+      <fieldset class="chips" aria-label="Zonas">
+        <legend>Zona <span class="hint">Puedes marcar varias.</span></legend>
+        <div id="zonas"></div>
+      </fieldset>
+
+      <div class="grid2">
+        <div class="field"><label for="fMin">Precio mínimo</label>
+          <div class="money"><span>€</span><input id="fMin" type="number" inputmode="numeric" min="0" step="50" placeholder="Sin mínimo"></div></div>
+        <div class="field"><label for="fMax">Precio máximo</label>
+          <div class="money"><span>€</span><input id="fMax" type="number" inputmode="numeric" min="0" step="50" placeholder="Sin máximo"></div></div>
+        <div class="field"><label for="fM2">Metros mínimos</label>
+          <input id="fM2" type="number" inputmode="numeric" min="0" step="5" placeholder="Sin mínimo"></div>
+        <div class="field"><label for="fHab">Habitaciones (mínimo)</label>
+          <select id="fHab"><option value="0">Da igual</option><option value="1">1 o más</option><option value="2">2 o más</option><option value="3">3 o más</option><option value="4">4 o más</option></select></div>
+      </div>
+      <p class="hint" id="resumen" aria-live="polite"></p>
+    </div>
+
+    <h3>Abrir en los portales</h3>
+    <p class="hint" style="margin-top:-6px">Se abren en otra pestaña. Si no te gusta el resultado, ajusta los filtros dentro del portal.</p>
+    <div id="portales"></div>
+  </section>
+
+  <section class="view" id="v-pisos" data-title="Mis pisos" hidden>
+    <h2>Mis pisos</h2>
+    <p class="lead">Guarda aquí los anuncios que te interesen y sigue cómo va cada uno.</p>
+    <div class="stats" id="statsPisos"></div>
+    <div class="row" style="margin:14px 0">
+      <button class="btn primary" id="btnNuevoPiso" type="button">+ Añadir un piso</button>
+    </div>
+    <div class="filtros" id="filtrosPisos" role="group" aria-label="Filtrar por estado"></div>
+    <div id="listaPisos"></div>
+  </section>
+
+  <section class="view" id="v-comparar" data-title="Comparar" hidden>
+    <h2>Comparar</h2>
+    <p class="lead">Compara tus pisos guardados: lo que pagarás cada mes, lo que necesitas al firmar y los ingresos que te pedirán.</p>
+    <div class="card">
+      <div class="grid2">
+        <div class="field"><label for="cIngresos">Mis ingresos brutos al mes</label>
+          <div class="money"><span>€</span><input id="cIngresos" type="number" inputmode="numeric" min="0" step="50" placeholder="Ej. 4200"></div></div>
+        <div class="field"><label for="cMult">Ingresos que piden<span class="hint">Veces el alquiler</span></label>
+          <select id="cMult"><option value="3">3 veces</option><option value="3.5">3,5 veces</option><option value="4">4 veces</option></select></div>
+      </div>
+      <div class="field" style="margin-bottom:0"><label for="cOrden">Ordenar por</label>
+        <select id="cOrden"><option value="total">Coste mensual (menor primero)</option><option value="m2">Precio por m² (menor primero)</option><option value="nuevo">Añadidos recientemente</option></select></div>
+      <label class="check"><input type="checkbox" id="cDescartados"> Incluir los descartados</label>
+    </div>
+    <div id="resultadoComparar"></div>
+  </section>
+
+  <section class="view" id="v-mensajes" data-title="Mensajes" hidden>
+    <h2>Mensajes</h2>
+    <p class="lead">Mensajes listos para copiar y pegar. Rápido es mejor: los buenos anuncios se llenan en horas.</p>
+
+    <div class="card">
+      <fieldset class="seg" aria-label="Para quién es el mensaje" style="grid-template-columns:1fr 1fr">
+        <legend>¿A quién escribes?</legend>
+        <label><input type="radio" name="msgTipo" value="agencia" checked><span>Agencia o propietario</span></label>
+        <label><input type="radio" name="msgTipo" value="companeros"><span>Compañeros de piso</span></label>
+      </fieldset>
+      <fieldset class="seg" aria-label="Idioma del mensaje" style="grid-template-columns:1fr 1fr;margin-bottom:0">
+        <legend>Idioma</legend>
+        <label><input type="radio" name="msgLang" value="nl" checked><span>Neerlandés</span></label>
+        <label><input type="radio" name="msgLang" value="en"><span>Inglés</span></label>
+      </fieldset>
+    </div>
+
+    <details class="card" id="detPerfil">
+      <summary>Mis datos para los mensajes</summary>
+      <p class="hint">Se guardan solo en este dispositivo y se usan para rellenar el mensaje.</p>
+      <div class="field"><label for="mNombre">Mi nombre</label><input id="mNombre" type="text" autocomplete="off" placeholder="Nombre y apellido"></div>
+      <div class="field"><label for="mTrabajo">Mi trabajo<span class="hint">Escríbelo en inglés, por ejemplo «nurse» o «software engineer».</span></label><input id="mTrabajo" type="text" autocomplete="off"></div>
+      <div class="grid2">
+        <div class="field"><label for="mContrato">Contrato</label>
+          <select id="mContrato"><option value="">No indicar</option><option value="fijo">Indefinido</option><option value="temporal">Temporal</option><option value="autonomo">Autónomo</option></select></div>
+        <div class="field"><label for="mPersonas">Personas</label>
+          <select id="mPersonas"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+        <div class="field"><label for="mIng">Ingresos brutos al mes</label><div class="money"><span>€</span><input id="mIng" type="number" inputmode="numeric" min="0" step="50"></div></div>
+        <div class="field"><label for="mEntrada">Quiero entrar el</label><input id="mEntrada" type="date"></div>
+      </div>
+      <div class="field" style="margin-bottom:0"><label for="mSobre">Sobre mí (para compañeros)<span class="hint">Una o dos frases en inglés: horarios, aficiones, cómo eres en casa. Se copia tal cual en ambos idiomas.</span></label>
+        <textarea id="mSobre" rows="3"></textarea></div>
+    </details>
+
+    <div class="card">
+      <div class="field"><label for="mPiso">Piso al que respondes<span class="hint">Opcional: añade la dirección, el enlace y comprueba tus ingresos.</span></label>
+        <select id="mPiso"></select></div>
+      <p class="warn" id="mFaltan" hidden></p>
+      <div class="field"><label for="mAsunto">Asunto</label>
+        <input id="mAsunto" type="text" readonly>
+        <button class="btn" type="button" id="mCopiarAsunto" style="margin-top:8px;width:100%">Copiar asunto</button></div>
+      <div class="field"><label for="mCuerpo">Mensaje<span class="hint">Puedes retocarlo. Si cambias algún dato o idioma, se vuelve a generar.</span></label>
+        <textarea id="mCuerpo" rows="16"></textarea>
+        <button class="btn primary" type="button" id="mCopiar" style="margin-top:8px;width:100%">Copiar mensaje</button></div>
+      <details><summary>¿Qué dice? (en español)</summary><pre id="mEs" class="gloss"></pre></details>
+    </div>
+    <p class="hint">Consejo: no envíes pasaporte, contrato ni dinero antes de ver el piso. Lo explicamos en Ayuda.</p>
+  </section>
+
+  <section class="view" id="v-ayuda" data-title="Ayuda" hidden>
+    <h2>Ayuda</h2>
+    <p class="lead">Lo que necesitas saber para alquilar en los Países Bajos, en español.</p>
+
+    <details class="card" open>
+      <summary>Glosario neerlandés–español</summary>
+      <div class="field" style="margin:8px 0 12px"><label for="gBuscar" class="sr">Buscar en el glosario</label>
+        <input id="gBuscar" type="search" placeholder="Busca en neerlandés o en español…" autocomplete="off"></div>
+      <div id="glosario" aria-live="polite"></div>
+    </details>
+
+    <details class="card">
+      <summary>Documentos que suelen pedir</summary>
+      <p class="hint">Marca los que ya tienes. Cada agencia pide lo suyo: pregúntalo.</p>
+      <ul class="checklist" id="listaDocs"></ul>
+    </details>
+
+    <details class="card">
+      <summary>Preguntas para la visita</summary>
+      <div id="listaVisita"></div>
+    </details>
+
+    <details class="card">
+      <summary>Señales de estafa</summary>
+      <div id="listaEstafa"></div>
+    </details>
+
+    <details class="card">
+      <summary>Cómo activar avisos de anuncios nuevos</summary>
+      <div id="listaAvisos"></div>
+    </details>
+
+    <details class="card">
+      <summary>Enlaces útiles</summary>
+      <ul class="plain">
+        <li><a href="https://www.rijksoverheid.nl/onderwerpen/woning-huren" target="_blank" rel="noopener noreferrer">Rijksoverheid: alquilar una vivienda</a> (Gobierno neerlandés, en neerlandés)</li>
+        <li><a href="https://www.huurcommissie.nl" target="_blank" rel="noopener noreferrer">Huurcommissie</a>: comisión de alquileres, para disputas sobre precio y fianza</li>
+        <li><a href="https://www.juridischloket.nl" target="_blank" rel="noopener noreferrer">Juridisch Loket</a>: asesoría legal pública</li>
+        <li><a href="https://www.fraudehelpdesk.nl" target="_blank" rel="noopener noreferrer">Fraudehelpdesk</a>: para consultar o denunciar una estafa</li>
+      </ul>
+    </details>
+    <p class="hint">Información orientativa, no es asesoría legal. Las reglas y los portales cambian: confirma lo importante con el propietario, la agencia o el ayuntamiento.</p>
+  </section>
+</main>
+
+<nav class="nav" aria-label="Secciones">
+  <a href="#buscar" data-v="buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Buscar</a>
+  <a href="#pisos" data-v="pisos"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Mis pisos</a>
+  <a href="#comparar" data-v="comparar"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Comparar</a>
+  <a href="#mensajes" data-v="mensajes"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H8l-5 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Mensajes</a>
+  <a href="#ayuda" data-v="ayuda"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.7-2.5 2-2.5 3.5M12 17h.01"/></svg>Ayuda</a>
+</nav>
+
+<dialog id="dlgAjustes" aria-labelledby="ajTitulo">
+  <div class="dlg-head"><h2 id="ajTitulo">Ajustes</h2>
+    <button class="icon-btn" id="btnCerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dlg-body">
+    <div class="card">
+      <h3>Mi presupuesto</h3>
+      <div class="field"><label for="setBudget">Alquiler máximo al mes<span class="hint">Lo usaremos para avisarte si un piso se pasa.</span></label>
+        <div class="money"><span>€</span><input id="setBudget" type="number" inputmode="numeric" min="0" step="50" placeholder="Ej. 1500"></div></div>
+      <div class="field"><label for="setIncome">Ingresos brutos al mes<span class="hint">Los caseros suelen pedir 3–4 veces el alquiler.</span></label>
+        <div class="money"><span>€</span><input id="setIncome" type="number" inputmode="numeric" min="0" step="50" placeholder="Ej. 4200"></div></div>
+    </div>
+    <div class="card">
+      <h3>Copia de seguridad</h3>
+      <p class="lead">Tus datos se guardan solo en este dispositivo. Descarga una copia para no perderlos o para pasarlos a otro móvil.</p>
+      <div class="row">
+        <button class="btn primary" id="btnExport">Descargar copia</button>
+        <button class="btn" id="btnImport">Cargar copia</button>
+      </div>
+      <input type="file" id="fileImport" accept="application/json,.json" hidden>
+    </div>
+    <div class="card">
+      <h3>Borrar todo</h3>
+      <p class="lead">Elimina pisos, presupuesto y perfil de este dispositivo.</p>
+      <button class="btn danger" id="btnBorrar">Borrar mis datos</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgPiso" aria-labelledby="pTitulo">
+  <div class="dlg-head"><h2 id="pTitulo">Añadir un piso</h2>
+    <button class="icon-btn" id="pCerrar" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <form class="dlg-body" id="formPiso" novalidate>
+    <div class="card">
+      <h3>1. Pega el anuncio</h3>
+      <div class="field"><label for="pUrl">Enlace del anuncio<span class="hint">Solo se guarda el enlace; la página no lo abre ni lo lee.</span></label>
+        <input id="pUrl" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
+      <div class="field"><label for="pTexto">Texto del anuncio<span class="hint">Copia el texto del anuncio y pégalo aquí. Funciona con texto en neerlandés, inglés o español.</span></label>
+        <textarea id="pTexto" rows="5" placeholder="Pega aquí el texto…"></textarea></div>
+      <button class="btn" id="pExtraer" type="button">Extraer precio, metros y habitaciones</button>
+      <p class="hint" id="pExtraido" role="status" aria-live="polite"></p>
+    </div>
+    <div class="card">
+      <h3>2. Revisa y corrige</h3>
+      <div class="field"><label for="pTit">Nombre o dirección</label><input id="pTit" type="text" placeholder="Ej. Eastonstraat, Ámsterdam" autocomplete="off"></div>
+      <div class="grid2">
+        <div class="field"><label for="pPrecio">Alquiler al mes</label><div class="money"><span>€</span><input id="pPrecio" type="number" inputmode="decimal" min="0" step="10"></div></div>
+        <div class="field"><label for="pGastos">Gastos al mes<span class="hint">Servicekosten</span></label><div class="money"><span>€</span><input id="pGastos" type="number" inputmode="decimal" min="0" step="5"></div></div>
+        <div class="field"><label for="pFianza">Fianza<span class="hint">Borg</span></label><div class="money"><span>€</span><input id="pFianza" type="number" inputmode="decimal" min="0" step="50"></div></div>
+        <div class="field"><label for="pM2">Metros (m²)</label><input id="pM2" type="number" inputmode="numeric" min="0"></div>
+        <div class="field"><label for="pHab">Habitaciones</label><input id="pHab" type="number" inputmode="numeric" min="0" max="20"></div>
+        <div class="field"><label for="pEstado">Estado</label><select id="pEstado"></select></div>
+      </div>
+      <div class="field"><label for="pEmp">¿Permite empadronarse?<span class="hint">Inschrijving en el ayuntamiento (BRP). Pregúntalo siempre antes de la visita.</span></label>
+        <select id="pEmp"><option value="?">Sin confirmar</option><option value="si">Sí, permite</option><option value="no">No permite</option></select></div>
+      <div class="field"><label for="pNotas">Notas</label><textarea id="pNotas" rows="3" placeholder="Contacto, fecha de visita, dudas…"></textarea></div>
+    </div>
+    <div class="row">
+      <button class="btn primary" type="submit">Guardar piso</button>
+      <button class="btn" type="button" id="pCancelar">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+"use strict";
+/* ---------- Almacenamiento (solo en este dispositivo) ---------- */
+const KEY = "alquiler-ams-v1";
+const VERSION = 1;
+const busquedaBase = () => ({ tipo: "piso", zonas: ["amsterdam"], min: null, max: null, m2: null, hab: 0 });
+const vacio = () => ({ version: VERSION, ajustes: { presupuesto: null, ingresos: null, multiplo: 3 }, busqueda: busquedaBase(), perfil: {}, docs: {}, pisos: [] });
+let memoria = null; // por si el navegador bloquea el almacenamiento
+let estado = cargar();
+
+function cargar() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return normalizar(JSON.parse(raw));
+  } catch (e) { /* almacenamiento bloqueado o dañado */ }
+  return memoria || vacio();
+}
+function normalizar(d) {
+  const base = vacio();
+  if (!d || typeof d !== "object") return base;
+  return {
+    version: VERSION,
+    ajustes: { ...base.ajustes, ...(d.ajustes && typeof d.ajustes === "object" ? d.ajustes : {}) },
+    busqueda: { ...base.busqueda, ...(d.busqueda && typeof d.busqueda === "object" ? d.busqueda : {}) },
+    perfil: d.perfil && typeof d.perfil === "object" ? d.perfil : {},
+    docs: d.docs && typeof d.docs === "object" ? d.docs : {},
+    pisos: Array.isArray(d.pisos) ? d.pisos : []
+  };
+}
+function guardar() {
+  try { localStorage.setItem(KEY, JSON.stringify(estado)); memoria = null; }
+  catch (e) { memoria = estado; aviso("No se pudo guardar en este navegador. Descarga una copia."); }
+}
+
+/* ---------- Utilidades ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+let toastT;
+function aviso(txt) {
+  const t = $("#toast"); t.textContent = txt; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3500);
+}
+const numOrNull = v => (v === "" || isNaN(+v) || +v < 0 ? null : +v);
+
+/* ---------- Navegación por secciones ---------- */
+const VISTAS = ["buscar", "pisos", "comparar", "mensajes", "ayuda"];
+function ir() {
+  const v = VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "buscar";
+  $$(".view").forEach(s => (s.hidden = s.id !== "v-" + v));
+  $$(".nav a").forEach(a => {
+    if (a.dataset.v === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  document.title = $("#v-" + v).dataset.title + " · Mi casa en Ámsterdam";
+  window.scrollTo(0, 0);
+  pintar();
+}
+addEventListener("hashchange", ir);
+
+function pintar() {
+  const n = estado.pisos.length;
+  const cont = estado.pisos.filter(p => p.estado === "contactado").length;
+  const vis = estado.pisos.filter(p => p.estado === "visita").length;
+  const desc = estado.pisos.filter(p => p.estado === "descartado").length;
+  $("#statsPisos").innerHTML = [["Total", n], ["Contactados", cont], ["Visitas", vis], ["Descartados", desc]]
+    .map(([t, v]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join("");
+  pintarPisos();
+  pintarComparar();
+  if (typeof pintarPerfil === "function") pintarPerfil();
+}
+
+/* ---------- Ajustes ---------- */
+const dlg = $("#dlgAjustes");
+$("#btnAjustes").onclick = () => {
+  $("#setBudget").value = estado.ajustes.presupuesto ?? "";
+  $("#setIncome").value = estado.ajustes.ingresos ?? "";
+  dlg.showModal();
+};
+$("#btnCerrar").onclick = () => dlg.close();
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+$("#setBudget").addEventListener("input", e => {
+  const antes = estado.ajustes.presupuesto, nuevo = numOrNull(e.target.value);
+  estado.ajustes.presupuesto = nuevo;
+  // El precio máximo del buscador sigue al presupuesto mientras ella no lo haya cambiado a mano
+  if (estado.busqueda.max === null || estado.busqueda.max === antes) estado.busqueda.max = nuevo;
+  guardar();
+});
+$("#setIncome").addEventListener("input", e => { estado.ajustes.ingresos = numOrNull(e.target.value); guardar(); });
+
+/* ---------- Exportar / importar ---------- */
+$("#btnExport").onclick = () => {
+  const fecha = new Date().toISOString().slice(0, 10);
+  const blob = new Blob([JSON.stringify(estado, null, 2)], { type: "application/json" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `copia-alquiler-${fecha}.json` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  aviso("Copia descargada.");
+};
+$("#btnImport").onclick = () => $("#fileImport").click();
+$("#fileImport").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  try {
+    const datos = JSON.parse(await f.text());
+    if (!datos || typeof datos !== "object" || !("pisos" in datos || "ajustes" in datos)) throw 0;
+    if (!confirm("Esto reemplazará los datos actuales por los de la copia. ¿Continuar?")) return;
+    estado = normalizar(datos); guardar(); pintar(); $("#setBudget").value = estado.ajustes.presupuesto ?? ""; $("#setIncome").value = estado.ajustes.ingresos ?? "";
+    aviso("Copia cargada.");
+  } catch { aviso("Ese archivo no es una copia válida."); }
+};
+$("#btnBorrar").onclick = () => {
+  if (!confirm("¿Borrar todos tus datos de este dispositivo? No se puede deshacer.")) return;
+  estado = vacio(); guardar(); pintar(); dlg.close(); aviso("Datos borrados.");
+};
+
+/* ---------- Buscador ---------- */
+const ZONAS = [
+  ["amsterdam", "Ámsterdam"], ["amstelveen", "Amstelveen"], ["diemen", "Diemen"], ["zaandam", "Zaandam"],
+  ["haarlem", "Haarlem"], ["hoofddorp", "Hoofddorp"], ["purmerend", "Purmerend"], ["weesp", "Weesp"], ["almere", "Almere"]
+];
+const nombreZona = id => (ZONAS.find(z => z[0] === id) || [id, id])[1];
+const eur = n => "€" + Number(n).toLocaleString("es-ES", { useGrouping: "always", maximumFractionDigits: 0 });
+
+/* Enlaces. Comprobados a mano contra cada portal (ver notas en cada tarjeta). */
+function urlPararius(b, zona) {
+  // Versión en español del portal. Orden: zona / tipo / precio / dormitorios / metros
+  const p = ["https://www.pararius.com/pisos", zona];
+  if (b.tipo === "habitacion") p.push("cuarto-sitio");
+  const max = b.max ?? null, min = b.min ?? 0;
+  if (max !== null) p.push(`${min}-${max}`);
+  if (b.hab > 0 && b.tipo !== "habitacion") p.push(`${b.hab}-alcobas`);
+  if (b.m2 > 0) p.push(`${b.m2}m2`);
+  return p.join("/");
+}
+function urlFunda(b) {
+  const q = [`selected_area=${b.zonas.join(",")}`];
+  if (b.max !== null || b.min !== null) q.push(`price=${b.min ?? 0}-${b.max ?? ""}`);
+  if (b.m2 > 0) q.push(`floor_area=${b.m2}-`);
+  if (b.hab > 0) q.push(`bedrooms=${b.hab}-`);
+  return "https://www.funda.nl/zoeken/huur?" + q.join("&");
+}
+function urlKamernet(b, zona) {
+  const tipo = { piso: "apartment", habitacion: "room", ambos: "properties" }[b.tipo];
+  return `https://kamernet.nl/en/for-rent/${tipo}-${zona}`;
+}
+
+const leerBusqueda = () => estado.busqueda;
+
+function pintarBuscador() {
+  const b = leerBusqueda();
+  $$('input[name=tipo]').forEach(r => (r.checked = r.value === b.tipo));
+  $("#zonas").innerHTML = ZONAS.map(([id, n]) =>
+    `<label><input type="checkbox" value="${id}" ${b.zonas.includes(id) ? "checked" : ""}><span>${n}</span></label>`).join("");
+  $("#fMin").value = b.min ?? ""; $("#fMax").value = b.max ?? ""; $("#fM2").value = b.m2 ?? ""; $("#fHab").value = String(b.hab);
+  pintarPortales();
+}
+
+function pintarPortales() {
+  const b = leerBusqueda();
+  const sel = b.zonas;
+  const partes = [
+    { piso: "Piso entero", habitacion: "Habitación", ambos: "Piso o habitación" }[b.tipo],
+    sel.length ? sel.map(nombreZona).join(", ") : "sin zona",
+    b.max !== null ? `hasta ${eur(b.max)}` : null, b.min ? `desde ${eur(b.min)}` : null,
+    b.m2 ? `${b.m2} m² o más` : null, b.hab ? `${b.hab}+ habitaciones` : null
+  ].filter(Boolean);
+  $("#resumen").textContent = "Tu búsqueda: " + partes.join(" · ");
+
+  const cont = $("#portales");
+  if (!sel.length) { cont.innerHTML = `<div class="card warn">Marca al menos una zona.</div>`; return; }
+  const botonesPorZona = fn => sel.map(z => `<a class="btn ${sel.length > 1 ? "sec" : "primary"}" href="${fn(z)}" target="_blank" rel="noopener noreferrer">${sel.length > 1 ? "Abrir " + nombreZona(z) : "Abrir Pararius"}</a>`).join("");
+  const kamBtns = sel.map(z => `<a class="btn ${sel.length > 1 ? "sec" : "primary"}" href="${urlKamernet(b, z)}" target="_blank" rel="noopener noreferrer">${sel.length > 1 ? "Abrir " + nombreZona(z) : "Abrir Kamernet"}</a>`).join("");
+  const precioKam = [b.max !== null ? `precio máximo ${eur(b.max)}` : null, b.m2 ? `mínimo ${b.m2} m²` : null].filter(Boolean).join(" y ");
+
+  cont.innerHTML = `
+  <article class="card portal">
+    <header><h3>Pararius</h3><span class="tag es">En español</span></header>
+    <ul><li>Admite zona${b.tipo === "habitacion" ? "" : ", dormitorios"}, precio y metros.</li>
+    ${b.max === null && b.min ? "<li>Pon también un precio máximo para que el precio se aplique.</li>" : ""}
+    ${sel.length > 1 ? "<li>Pararius busca una ciudad cada vez: hay un botón por zona.</li>" : ""}
+    <li>Es la versión en español del portal: la traducción es automática.</li></ul>
+    <div class="row">${botonesPorZona(z => urlPararius(b, z))}</div>
+  </article>
+
+  <article class="card portal">
+    <header><h3>Funda</h3><span class="tag">Neerlandés</span></header>
+    ${b.tipo === "habitacion"
+      ? `<div class="warn">Funda se centra en viviendas completas y su enlace no filtra por habitación. Para habitaciones usa Kamernet o Pararius.</div>`
+      : `<ul><li>Admite todas las zonas a la vez, precio, metros y habitaciones.</li>
+         <li>Está en neerlandés: usa la traducción de tu navegador (Chrome: menú ⋮ › Traducir).</li></ul>
+         <div class="row"><a class="btn primary" href="${urlFunda(b)}" target="_blank" rel="noopener noreferrer">Abrir Funda</a></div>`}
+  </article>
+
+  <article class="card portal">
+    <header><h3>Kamernet</h3><span class="tag">Inglés</span></header>
+    <ul><li>Por enlace solo admite zona y tipo de vivienda.</li>
+    ${precioKam ? `<li><b>Pon tú dentro de Kamernet:</b> ${precioKam} (botón «Filters»).</li>` : ""}
+    ${sel.length > 1 ? "<li>Una ciudad cada vez: hay un botón por zona.</li>" : ""}
+    <li>Es el portal con más habitaciones y compañeros de piso.</li></ul>
+    <div class="row">${kamBtns}</div>
+  </article>`;
+}
+
+function guardarBusqueda() {
+  const b = estado.busqueda;
+  b.tipo = ($('input[name=tipo]:checked') || {}).value || "piso";
+  b.zonas = $$("#zonas input:checked").map(i => i.value);
+  b.min = numOrNull($("#fMin").value);
+  b.max = numOrNull($("#fMax").value);
+  b.m2 = numOrNull($("#fM2").value);
+  b.hab = +$("#fHab").value || 0;
+  guardar(); pintarPortales();
+}
+$("#v-buscar").addEventListener("change", guardarBusqueda);
+$("#v-buscar").addEventListener("input", e => { if (e.target.matches("input[type=number]")) guardarBusqueda(); });
+dlg.addEventListener("close", () => { pintarBuscador(); pintar(); });
+
+/* ---------- Mis pisos ---------- */
+const ESTADOS = [["guardado", "Guardado"], ["contactado", "Contactado"], ["visita", "Visita"], ["descartado", "Descartado"]];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let filtroPisos = "todos";
+let editandoId = null;
+
+/* Convierte "1.500", "1,500", "1.500,00" o "1500.50" en número */
+function parseNum(raw) {
+  let s = (raw || "").replace(/[^\d.,]/g, "").replace(/[.,]+$/, "");
+  if (!s) return null;
+  const punto = s.includes("."), coma = s.includes(",");
+  if (punto && coma) {
+    const dec = s.lastIndexOf(".") > s.lastIndexOf(",") ? "." : ",";
+    const mil = dec === "." ? "," : ".";
+    s = s.split(mil).join("").replace(dec, ".");
+  } else if (punto || coma) {
+    const sep = punto ? "." : ",", partes = s.split(sep);
+    s = (partes.length > 2 || partes[1].length === 3) ? partes.join("") : partes.join(".");
+  }
+  const n = parseFloat(s);
+  return isFinite(n) ? n : null;
+}
+const enRango = (n, a, b) => (n !== null && n >= a && n <= b ? n : null);
+
+/* Lee precio, gastos, fianza, metros, habitaciones y empadronamiento de un texto pegado (NL / EN / ES) */
+function extraer(t) {
+  const r = {};
+  // Una cantidad puede ir como «€ 1.450» o como «1.450 €»
+  const cant = "(?:€\\s*(\\d[\\d.,]*)|(\\d[\\d.,]*)\\s*(?:€|euro\\b|eur\\b))";
+  const dinero = kw => { const m = t.match(new RegExp("\\b(?:" + kw + ")\\D{0,30}?" + cant, "i")); return m ? parseNum(m[1] || m[2]) : null; };
+  const suelta = () => { const m = t.match(new RegExp(cant, "i")); return m ? parseNum(m[1] || m[2]) : null; };
+  const precio = dinero("huurprijs|prijs|price|rent|alquiler|precio|huur") ??
+    (() => { const m = t.match(/(?:€\s*(\d[\d.,]*)|(\d[\d.,]*)\s*€?)\s*(?:per\s*maand|p\/m|\/\s*(?:month|mes|mnd|maand)|al mes|por mes|per month|a month)/i); return m ? parseNum(m[1] || m[2]) : null; })() ??
+    suelta();
+  if (enRango(precio, 200, 10000) !== null) r.precio = precio;
+  const gastos = enRango(dinero("servicekosten|service\\s*costs?|service\\s*charges?|gastos\\s*(?:de\\s*)?(?:comunidad|servicios?)"), 1, 1000);
+  if (gastos !== null) r.gastos = gastos;
+  const fianza = enRango(dinero("borg|waarborgsom|deposit|fianza|dep[oó]sito"), 50, 20000);
+  if (fianza !== null) r.fianza = fianza;
+  const mM2 = t.match(/(?:woonoppervlakte|living\s*(?:area|space)|surface|superficie|[áa]rea|oppervlakte)\D{0,20}?(\d{2,3})\s*(?:m2|m²|m\s?2)/i) ||
+              t.match(/(\d{2,3})\s*(?:m2|m²|m\s?2)/i);
+  if (mM2) r.m2 = enRango(+mM2[1], 8, 400);
+  const mHab = t.match(/(\d)\s*(?:slaapkamers?|bedrooms?|dormitorios?|alcobas?|habitaci[oó]nes?)/i) ||
+               t.match(/(?:slaapkamers?|bedrooms?|dormitorios?|alcobas?)\D{0,10}?(\d)/i);
+  if (mHab) r.hab = enRango(+mHab[1], 0, 9);
+  if (/(?:geen|niet)\s*(?:mogelijk\s*)?(?:inschrijving|registratie)|(?:inschrijving|registration|empadron\w*)\s*(?:is\s*)?(?:niet|not)\s*(?:mogelijk|possible|permitted|toegestaan|allowed|permitido)|no\s*(?:registration|empadron)/i.test(t)) r.emp = "no";
+  else if (/inschrijving\s*(?:\w+\s+){0,2}(?:is\s*)?(?:mogelijk|toegestaan)|registration\s*(?:is\s*)?(?:possible|allowed|permitted)|(?:can|may)\s*register|empadron\w*\s*(?:posible|permitido)/i.test(t)) r.emp = "si";
+  return r;
+}
+
+/* Solo aceptamos enlaces http(s) */
+function urlSegura(u) {
+  try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch { return null; }
+}
+function tituloDesdeUrl(u) {
+  try {
+    const seg = new URL(u).pathname.split("/").filter(Boolean).pop() || "";
+    return /^[a-z-]+$/i.test(seg) && seg.length > 3 ? seg.replace(/-/g, " ").replace(/^./, c => c.toUpperCase()) : "";
+  } catch { return ""; }
+}
+
+/* --- Formulario --- */
+const dlgPiso = $("#dlgPiso");
+$("#pEstado").innerHTML = ESTADOS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
+function abrirForm(p) {
+  editandoId = p ? p.id : null;
+  $("#pTitulo").textContent = p ? "Editar piso" : "Añadir un piso";
+  $("#pUrl").value = p?.url || ""; $("#pTexto").value = ""; $("#pExtraido").textContent = "";
+  $("#pTit").value = p?.titulo || "";
+  $("#pPrecio").value = p?.precio ?? ""; $("#pGastos").value = p?.gastos ?? ""; $("#pFianza").value = p?.fianza ?? "";
+  $("#pM2").value = p?.m2 ?? ""; $("#pHab").value = p?.hab ?? "";
+  $("#pEstado").value = p?.estado || "guardado"; $("#pEmp").value = p?.emp || "?";
+  $("#pNotas").value = p?.notas || "";
+  dlgPiso.showModal();
+}
+$("#btnNuevoPiso").onclick = () => abrirForm(null);
+$("#pCerrar").onclick = $("#pCancelar").onclick = () => dlgPiso.close();
+dlgPiso.addEventListener("click", e => { if (e.target === dlgPiso) dlgPiso.close(); });
+
+$("#pExtraer").onclick = () => {
+  const texto = $("#pTexto").value.trim();
+  if (!texto) { $("#pExtraido").textContent = "Pega primero el texto del anuncio."; return; }
+  const r = extraer(texto);
+  const campos = [["precio", "pPrecio", "precio"], ["gastos", "pGastos", "gastos"], ["fianza", "pFianza", "fianza"], ["m2", "pM2", "metros"], ["hab", "pHab", "habitaciones"]];
+  const hallados = [], faltan = [];
+  for (const [k, id, nombre] of campos) {
+    if (r[k] !== undefined && r[k] !== null) { $("#" + id).value = r[k]; hallados.push(nombre); }
+    else if (k === "precio" || k === "m2" || k === "hab") faltan.push(nombre);
+  }
+  if (r.emp) { $("#pEmp").value = r.emp; hallados.push("empadronamiento"); }
+  if (!$("#pTit").value.trim()) $("#pTit").value = tituloDesdeUrl($("#pUrl").value);
+  $("#pExtraido").textContent =
+    (hallados.length ? "Encontrado: " + hallados.join(", ") + ". " : "No he encontrado nada. ") +
+    (faltan.length ? "Falta: " + faltan.join(", ") + ". " : "") + "Revisa los datos: pueden estar mal.";
+};
+
+$("#formPiso").addEventListener("submit", e => {
+  e.preventDefault();
+  const urlTxt = $("#pUrl").value.trim();
+  const url = urlTxt ? urlSegura(urlTxt) : "";
+  if (urlTxt && !url) { aviso("El enlace debe empezar por http:// o https://"); $("#pUrl").focus(); return; }
+  const titulo = $("#pTit").value.trim() || tituloDesdeUrl(urlTxt) || "Piso sin nombre";
+  const datos = {
+    titulo, url: url || "", precio: numOrNull($("#pPrecio").value), gastos: numOrNull($("#pGastos").value),
+    fianza: numOrNull($("#pFianza").value), m2: numOrNull($("#pM2").value), hab: numOrNull($("#pHab").value),
+    estado: $("#pEstado").value, emp: $("#pEmp").value, notas: $("#pNotas").value.trim()
+  };
+  if (editandoId) {
+    const p = estado.pisos.find(x => x.id === editandoId);
+    if (p) Object.assign(p, datos);
+  } else {
+    estado.pisos.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), creado: new Date().toISOString(), ...datos });
+  }
+  guardar(); dlgPiso.close(); pintar(); aviso("Piso guardado.");
+});
+
+/* --- Lista --- */
+function pintarPisos() {
+  const n = (e) => estado.pisos.filter(p => (p.estado || "guardado") === e).length;
+  const opciones = [["todos", "Todos", estado.pisos.length], ...ESTADOS.map(([v, t]) => [v, t, n(v)])];
+  $("#filtrosPisos").innerHTML = opciones.map(([v, t, c]) =>
+    `<button type="button" data-f="${v}" aria-pressed="${filtroPisos === v}">${t} (${c})</button>`).join("");
+
+  const lista = estado.pisos.filter(p => filtroPisos === "todos" || (p.estado || "guardado") === filtroPisos);
+  const cont = $("#listaPisos");
+  if (!lista.length) {
+    cont.innerHTML = `<div class="card vacio">${estado.pisos.length ? "No hay pisos con este estado." : "Todavía no has guardado ningún piso.<br>Pulsa «Añadir un piso» y pega un anuncio."}</div>`;
+    return;
+  }
+  const pres = estado.ajustes.presupuesto;
+  cont.innerHTML = lista.map(p => {
+    const est = p.estado || "guardado";
+    const url = p.url && urlSegura(p.url);
+    const total = (p.precio ?? 0) + (p.gastos ?? 0);
+    const badges = [];
+    if (p.emp === "si") badges.push(`<span class="badge ok">Permite empadronarse</span>`);
+    else if (p.emp === "no") badges.push(`<span class="badge no">No permite empadronarse</span>`);
+    else badges.push(`<span class="badge warn">Empadronamiento sin confirmar</span>`);
+    if (pres && p.precio && p.precio + (p.gastos || 0) > pres) badges.push(`<span class="badge no">Por encima de tu presupuesto</span>`);
+    const datos = [
+      p.m2 ? `${p.m2} m²` : null, p.hab !== null && p.hab !== undefined ? `${p.hab} hab.` : null,
+      p.m2 && p.precio ? `${eur(Math.round(p.precio / p.m2))}/m²` : null,
+      p.gastos ? `+ ${eur(p.gastos)} gastos` : null, p.fianza ? `fianza ${eur(p.fianza)}` : null
+    ].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("");
+    return `<article class="card piso ${est === "descartado" ? "descartado" : ""}" data-id="${esc(p.id)}">
+      <h3>${esc(p.titulo)}</h3>
+      <div class="precio">${p.precio ? eur(p.precio) : "—"} <small>al mes${p.gastos && p.precio ? ` · total ${eur(total)}` : ""}</small></div>
+      <div class="datos">${datos}</div>
+      <div class="badges">${badges.join("")}</div>
+      ${p.notas ? `<p class="hint" style="margin-top:0">${esc(p.notas)}</p>` : ""}
+      <div class="acciones">
+        <select data-act="estado" aria-label="Estado de ${esc(p.titulo)}">${ESTADOS.map(([v, t]) => `<option value="${v}" ${v === est ? "selected" : ""}>${t}</option>`).join("")}</select>
+        ${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver anuncio</a>` : ""}
+        <button class="btn" type="button" data-act="editar">Editar</button>
+        <button class="btn danger" type="button" data-act="borrar">Borrar</button>
+      </div></article>`;
+  }).join("");
+}
+$("#v-pisos").addEventListener("click", e => {
+  const f = e.target.closest("[data-f]");
+  if (f) { filtroPisos = f.dataset.f; pintarPisos(); return; }
+  const b = e.target.closest("button[data-act]"); if (!b) return;
+  const p = estado.pisos.find(x => x.id === b.closest(".piso").dataset.id); if (!p) return;
+  if (b.dataset.act === "editar") abrirForm(p);
+  if (b.dataset.act === "borrar" && confirm(`¿Borrar «${p.titulo}»?`)) {
+    estado.pisos = estado.pisos.filter(x => x !== p); guardar(); pintar(); aviso("Piso borrado.");
+  }
+});
+$("#v-pisos").addEventListener("change", e => {
+  const s = e.target.closest("select[data-act=estado]"); if (!s) return;
+  const p = estado.pisos.find(x => x.id === s.closest(".piso").dataset.id);
+  if (p) { p.estado = s.value; guardar(); pintar(); }
+});
+
+/* ---------- Comparador ---------- */
+let cmpOrden = "total", cmpDescartados = false;
+
+/* Cálculo de un piso. mult = veces el alquiler que suelen pedir; ingresos = brutos mensuales de ella */
+function calcular(p, mult, ingresos) {
+  const gastos = p.gastos || 0;
+  const total = p.precio + gastos;
+  const fianzaEstimada = !p.fianza;
+  const fianza = p.fianza || p.precio * 2;          // sin dato: 2 meses de alquiler (estimación)
+  const minIng = p.precio * mult;                   // sobre el alquiler base, sin gastos
+  return {
+    total, gastos, fianza, fianzaEstimada, minIng,
+    inicial: total + fianza,                        // primer mes + fianza
+    m2: p.m2 ? p.precio / p.m2 : null,
+    cumple: ingresos ? ingresos >= minIng : null,
+    falta: ingresos ? Math.max(0, minIng - ingresos) : null,
+    pct: ingresos ? Math.round((total / ingresos) * 100) : null
+  };
+}
+
+function pintarComparar() {
+  const ingresos = estado.ajustes.ingresos, mult = estado.ajustes.multiplo || 3;
+  const act = document.activeElement;
+  if (act !== $("#cIngresos")) $("#cIngresos").value = ingresos ?? "";
+  $("#cMult").value = String(mult);
+  $("#cOrden").value = cmpOrden; $("#cDescartados").checked = cmpDescartados;
+
+  const cont = $("#resultadoComparar");
+  const visibles = estado.pisos.filter(p => cmpDescartados || p.estado !== "descartado");
+  const validos = visibles.filter(p => p.precio > 0);
+  const sinPrecio = visibles.filter(p => !(p.precio > 0));
+  if (!estado.pisos.length) { cont.innerHTML = `<div class="card vacio">Aquí aparecerá la comparación cuando guardes pisos en <a href="#pisos">Mis pisos</a>.</div>`; return; }
+  if (!validos.length) { cont.innerHTML = `<div class="card vacio">Tus pisos aún no tienen precio. Complétalo en <a href="#pisos">Mis pisos</a>.</div>`; return; }
+
+  const datos = validos.map(p => ({ p, c: calcular(p, mult, ingresos) }));
+  if (cmpOrden === "total") datos.sort((a, b) => a.c.total - b.c.total);
+  else if (cmpOrden === "m2") datos.sort((a, b) => (a.c.m2 ?? Infinity) - (b.c.m2 ?? Infinity));
+  else datos.sort((a, b) => (b.p.creado || "").localeCompare(a.p.creado || ""));
+
+  const pres = estado.ajustes.presupuesto;
+  const aviso0 = ingresos ? "" : `<div class="card warn">Escribe tus ingresos brutos arriba para ver si cumples lo que piden.</div>`;
+  const tarjetas = datos.map(({ p, c }) => {
+    let ing;
+    if (c.cumple === null) ing = `<div class="estado-ing nd">Pedirán unos ${eur(c.minIng)} brutos al mes.</div>`;
+    else if (c.cumple) ing = `<div class="estado-ing ok">✓ Cumples: piden ${eur(c.minIng)} y tienes ${eur(ingresos)}.</div>`;
+    else ing = `<div class="estado-ing no">✗ Te faltan ${eur(c.falta)} al mes: piden ${eur(c.minIng)}.</div>`;
+    const sobrePres = pres && c.total > pres ? `<span class="badge no">Por encima de tu presupuesto</span>` : "";
+    const est = (ESTADOS.find(e => e[0] === (p.estado || "guardado")) || [0, "Guardado"])[1];
+    const emp = p.emp === "si" ? `<span class="badge ok">Permite empadronarse</span>` : p.emp === "no" ? `<span class="badge no">No permite empadronarse</span>` : `<span class="badge warn">Empadronamiento sin confirmar</span>`;
+    return `<article class="card cmp">
+      <h3 style="margin:0 0 6px">${esc(p.titulo)}</h3>
+      <div class="badges"><span class="badge">${est}</span>${emp}${sobrePres}</div>
+      <dl>
+        <dt>Alquiler</dt><dd>${eur(p.precio)}</dd>
+        <dt>Gastos (servicekosten)</dt><dd>${c.gastos ? eur(c.gastos) : "—"}</dd>
+        <dt>Coste mensual</dt><dd class="big">${eur(c.total)}</dd>
+        ${c.m2 ? `<dt>Precio por m²</dt><dd>${eur(Math.round(c.m2))}</dd>` : ""}
+        ${c.pct !== null ? `<dt>De tus ingresos brutos</dt><dd>${c.pct}%</dd>` : ""}
+        <dt class="sep">Fianza ${c.fianzaEstimada ? `<span class="est">(estimada: 2 meses)</span>` : ""}</dt><dd class="sep">${eur(c.fianza)}</dd>
+        <dt>Pago al firmar<br><span class="est">1.er mes + fianza</span></dt><dd>${eur(c.inicial)}</dd>
+      </dl>${ing}</article>`;
+  }).join("");
+  const aparte = sinPrecio.length ? `<p class="hint">Sin precio, no comparados: ${sinPrecio.map(p => esc(p.titulo)).join(", ")}.</p>` : "";
+  cont.innerHTML = aviso0 + `<div class="cmp-grid">${tarjetas}</div>` + aparte +
+    `<p class="hint" style="margin-top:14px">Los ingresos exigidos se calculan sobre el alquiler base, sin gastos. Cada casero o agencia decide su regla: confírmalo con ellos. La fianza estimada es orientativa.</p>`;
+}
+$("#cIngresos").addEventListener("input", e => { estado.ajustes.ingresos = numOrNull(e.target.value); guardar(); pintarComparar(); });
+$("#cMult").addEventListener("change", e => { estado.ajustes.multiplo = +e.target.value; guardar(); pintarComparar(); });
+$("#cOrden").addEventListener("change", e => { cmpOrden = e.target.value; pintarComparar(); });
+$("#cDescartados").addEventListener("change", e => { cmpDescartados = e.target.checked; pintarComparar(); });
+
+/* ---------- Mensajes ---------- */
+const LOC = { nl: "nl-NL", en: "en-GB", es: "es-ES" };
+const CONTRATOS = {
+  fijo: { nl: "vast contract", en: "permanent contract", es: "contrato indefinido" },
+  temporal: { nl: "tijdelijk contract", en: "fixed-term contract", es: "contrato temporal" },
+  autonomo: { nl: "zelfstandige", en: "self-employed", es: "autónomo" }
+};
+const FALTA = { // texto de relleno visible cuando falta un dato
+  nombre: { nl: "naam", en: "your name", es: "tu nombre" },
+  trabajo: { nl: "beroep", en: "your job", es: "tu trabajo" },
+  entrada: { nl: "datum", en: "date", es: "fecha" }
+};
+
+/* Reúne los datos con los que se rellenan las plantillas, para un idioma concreto */
+function contextoMensaje(lang) {
+  const pf = estado.perfil, aj = estado.ajustes;
+  const faltan = [];
+  const dato = (k, v) => { if (v) return v; faltan.push(k); return `[${FALTA[k][lang]}]`; };
+  const num = n => Number(n).toLocaleString(LOC[lang], { useGrouping: "always", maximumFractionDigits: 1 });
+  const piso = estado.pisos.find(p => p.id === $("#mPiso").value);
+  const mult = aj.multiplo || 3;
+  const n = +pf.personas || 1;
+  const personas = lang === "nl" ? (n === 1 ? "1 persoon" : `${n} personen`) : lang === "en" ? (n === 1 ? "1 person" : `${n} people`) : (n === 1 ? "1 persona" : `${n} personas`);
+  return {
+    faltan,
+    nombre: dato("nombre", (pf.nombre || "").trim()),
+    trabajo: (() => {
+      const t = dato("trabajo", (pf.trabajo || "").trim());
+      // En inglés hace falta artículo: «a nurse», «an engineer»
+      return lang === "en" && !/^\[|^(a|an|the)\s/i.test(t) ? (/^[aeiou]/i.test(t) ? "an " : "a ") + t : t;
+    })(),
+    contrato: CONTRATOS[pf.contrato]?.[lang] || "",
+    ingresos: aj.ingresos ? num(aj.ingresos) : "",
+    mult: num(mult),
+    cumple: !!(piso?.precio && aj.ingresos && aj.ingresos >= piso.precio * mult),
+    entrada: dato("entrada", pf.entrada ? new Date(pf.entrada + "T12:00:00").toLocaleDateString(LOC[lang], { day: "numeric", month: "long", year: "numeric" }) : ""),
+    personas, sobre: (pf.sobre || "").trim(),
+    adres: piso ? piso.titulo : "", url: piso?.url || ""
+  };
+}
+
+/* Plantillas. tipo: agencia | companeros. lang: nl | en | es (es = explicación para ella) */
+function plantilla(tipo, lang, c) {
+  const L = [];
+  const T = {
+    agencia: {
+      nl: () => ({
+        asunto: c.adres ? `Interesse in ${c.adres}` : "Interesse in uw huurwoning",
+        l: ["Geachte heer/mevrouw,",
+          `Met veel interesse las ik uw advertentie${c.adres ? ` voor ${c.adres}` : ""}${c.url ? ` (${c.url})` : ""}. Is de woning nog beschikbaar? Ik zou graag een bezichtiging plannen.`,
+          `Even kort over mij: ik ben ${c.nombre} en ik werk als ${c.trabajo}${c.contrato ? ` (${c.contrato})` : ""}.${c.ingresos ? ` Mijn bruto maandinkomen is € ${c.ingresos}${c.cumple ? `, meer dan ${c.mult} keer de huurprijs` : ""}.` : ""}`,
+          `Ik zoek een woning vanaf ${c.entrada} voor ${c.personas}.`,
+          "Ik kan direct een kopie van mijn identiteitsbewijs, arbeidscontract, recente loonstroken en een werkgeversverklaring aanleveren.",
+          "Kunt u mij ook laten weten of inschrijving op het adres (BRP) mogelijk is en hoe hoog de servicekosten zijn?",
+          "Ik hoor graag van u.", `Met vriendelijke groet,\n${c.nombre}`]
+      }),
+      en: () => ({
+        asunto: c.adres ? `Interested in ${c.adres}` : "Interested in your rental property",
+        l: ["Dear Sir or Madam,",
+          `I was very interested to see your listing${c.adres ? ` for ${c.adres}` : ""}${c.url ? ` (${c.url})` : ""}. Is it still available? I would like to arrange a viewing.`,
+          `A little about me: my name is ${c.nombre} and I work as ${c.trabajo}${c.contrato ? ` (${c.contrato})` : ""}.${c.ingresos ? ` My gross monthly income is €${c.ingresos}${c.cumple ? `, which is more than ${c.mult} times the monthly rent` : ""}.` : ""}`,
+          `I am looking for a home from ${c.entrada} for ${c.personas}.`,
+          "I can provide a copy of my ID, employment contract, recent payslips and an employer's statement straight away.",
+          "Could you also let me know whether registration at the address (BRP) is possible, and what the service costs are?",
+          "I look forward to hearing from you.", `Kind regards,\n${c.nombre}`]
+      }),
+      es: () => ({
+        asunto: c.adres ? `Interés en ${c.adres}` : "Interés en su vivienda en alquiler",
+        l: ["Estimado/a señor/a:",
+          `Vi con mucho interés su anuncio${c.adres ? ` de ${c.adres}` : ""}${c.url ? ` (${c.url})` : ""}. ¿Sigue disponible? Me gustaría concertar una visita.`,
+          `Un poco sobre mí: me llamo ${c.nombre} y trabajo como ${c.trabajo}${c.contrato ? ` (${c.contrato})` : ""}.${c.ingresos ? ` Mis ingresos brutos mensuales son de ${c.ingresos} €${c.cumple ? `, más de ${c.mult} veces el alquiler` : ""}.` : ""}`,
+          `Busco vivienda desde el ${c.entrada} para ${c.personas}.`,
+          "Puedo enviar enseguida copia de mi documento de identidad, contrato de trabajo, nóminas recientes y una carta de la empresa.",
+          "¿Podría decirme también si se puede empadronar en la dirección (BRP) y cuánto son los gastos de servicio?",
+          "Quedo a la espera de su respuesta.", `Un saludo,\n${c.nombre}`]
+      })
+    },
+    companeros: {
+      nl: () => ({
+        asunto: c.adres ? `Reactie op jullie kamer – ${c.adres}` : "Reactie op jullie kamer",
+        l: ["Hoi allemaal,",
+          `Ik zag jullie kamer${c.adres ? ` (${c.adres})` : ""}${c.url ? ` – ${c.url}` : ""} en ik ben erg geïnteresseerd!`,
+          `Ik ben ${c.nombre} en ik werk als ${c.trabajo}.${c.sobre ? " " + c.sobre : ""}`,
+          `Ik zoek een kamer vanaf ${c.entrada}.`,
+          "Een paar vragen: wat is de huur per maand en zijn de servicekosten inbegrepen? Is inschrijving op het adres (BRP) mogelijk? Met hoeveel mensen woon je samen en hoe is de sfeer in huis?",
+          "Kan ik langskomen voor een kennismaking, of eerst videobellen?", `Groetjes,\n${c.nombre}`]
+      }),
+      en: () => ({
+        asunto: c.adres ? `Interested in your room – ${c.adres}` : "Interested in your room",
+        l: ["Hi all,",
+          `I saw your room${c.adres ? ` (${c.adres})` : ""}${c.url ? ` – ${c.url}` : ""} and I'm very interested!`,
+          `I'm ${c.nombre} and I work as ${c.trabajo}.${c.sobre ? " " + c.sobre : ""}`,
+          `I'm looking for a room from ${c.entrada}.`,
+          "A few questions: what is the monthly rent, and are the utilities included? Is registration at the address (BRP) possible? How many people live there, and what is the atmosphere in the house like?",
+          "Could I come by to meet you, or have a video call first?", `Thanks,\n${c.nombre}`]
+      }),
+      es: () => ({
+        asunto: c.adres ? `Interés en su habitación – ${c.adres}` : "Interés en su habitación",
+        l: ["Hola a todos:",
+          `Vi su habitación${c.adres ? ` (${c.adres})` : ""}${c.url ? ` – ${c.url}` : ""} y me interesa mucho.`,
+          `Soy ${c.nombre} y trabajo como ${c.trabajo}.${c.sobre ? " " + c.sobre + " (tu texto, tal cual)" : ""}`,
+          `Busco una habitación desde el ${c.entrada}.`,
+          "Algunas preguntas: ¿cuánto es el alquiler al mes y están incluidos los gastos? ¿Se puede empadronar en la dirección (BRP)? ¿Cuánta gente vive allí y cómo es el ambiente en casa?",
+          "¿Podría pasar a conoceros, o hacemos antes una videollamada?", `Gracias,\n${c.nombre}`]
+      })
+    }
+  };
+  const r = T[tipo][lang]();
+  return { asunto: r.asunto, cuerpo: r.l.join("\n\n") };
+}
+
+function pintarMensaje() {
+  const pf = estado.perfil;
+  const tipo = $("input[name=msgTipo]:checked").value, lang = $("input[name=msgLang]:checked").value;
+  const c = contextoMensaje(lang), ces = contextoMensaje("es");
+  const m = plantilla(tipo, lang, c), es = plantilla(tipo, "es", ces);
+  $("#mAsunto").value = m.asunto; $("#mCuerpo").value = m.cuerpo;
+  $("#mEs").textContent = `Asunto: ${es.asunto}\n\n${es.cuerpo}`;
+  const f = $("#mFaltan");
+  f.hidden = !c.faltan.length;
+  if (c.faltan.length) f.textContent = "Rellena en «Mis datos para los mensajes»: " + c.faltan.map(k => FALTA[k].es).join(", ") + ". Ahora el mensaje tiene huecos entre corchetes.";
+}
+
+function pintarPerfil() {
+  const pf = estado.perfil;
+  $("#mNombre").value = pf.nombre || ""; $("#mTrabajo").value = pf.trabajo || ""; $("#mContrato").value = pf.contrato || "";
+  $("#mPersonas").value = String(pf.personas || 1); $("#mEntrada").value = pf.entrada || ""; $("#mSobre").value = pf.sobre || "";
+  if (document.activeElement !== $("#mIng")) $("#mIng").value = estado.ajustes.ingresos ?? "";
+  const sel = $("#mPiso"), previo = sel.value;
+  sel.innerHTML = `<option value="">Sin piso concreto</option>` +
+    estado.pisos.filter(p => p.estado !== "descartado").map(p => `<option value="${esc(p.id)}">${esc(p.titulo)}${p.precio ? " · " + eur(p.precio) : ""}</option>`).join("");
+  if ([...sel.options].some(o => o.value === previo)) sel.value = previo;
+  pintarMensaje();
+}
+
+async function copiar(texto, msg) {
+  try { await navigator.clipboard.writeText(texto); aviso(msg); return; } catch { /* sigue con el método antiguo */ }
+  const t = Object.assign(document.createElement("textarea"), { value: texto });
+  t.style.cssText = "position:fixed;opacity:0"; document.body.append(t); t.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch { }
+  t.remove(); aviso(ok ? msg : "No se pudo copiar. Selecciona el texto y cópialo a mano.");
+}
+
+[["#mNombre", "nombre"], ["#mTrabajo", "trabajo"], ["#mContrato", "contrato"], ["#mPersonas", "personas"], ["#mEntrada", "entrada"], ["#mSobre", "sobre"]]
+  .forEach(([sel, k]) => $(sel).addEventListener("input", e => { estado.perfil[k] = e.target.value; guardar(); pintarMensaje(); }));
+$("#mIng").addEventListener("input", e => { estado.ajustes.ingresos = numOrNull(e.target.value); guardar(); pintarMensaje(); pintarComparar(); });
+$("#mPiso").addEventListener("change", pintarMensaje);
+$$("input[name=msgTipo],input[name=msgLang]").forEach(r => r.addEventListener("change", pintarMensaje));
+$("#mCopiar").onclick = () => copiar($("#mCuerpo").value, "Mensaje copiado.");
+$("#mCopiarAsunto").onclick = () => copiar($("#mAsunto").value, "Asunto copiado.");
+$("#detPerfil").open = !estado.perfil.nombre;
+
+/* ---------- Ayuda ---------- */
+const GLOSARIO = [
+  ["Dinero", [
+    ["huur / huurprijs", "alquiler"], ["kale huur", "alquiler base, sin gastos"], ["servicekosten", "gastos de servicio / comunidad"],
+    ["inclusief (incl.)", "incluido"], ["exclusief (excl.)", "no incluido"], ["G/W/L", "gas, agua y luz (suministros)"],
+    ["borg / waarborgsom", "fianza"], ["huurtoeslag", "ayuda pública al alquiler"], ["huurverhoging", "subida del alquiler"],
+    ["bemiddelingskosten", "comisión de agencia (si la agencia trabaja para el propietario, en general no pueden cobrártela)"],
+    ["inkomenseis", "ingresos mínimos exigidos"], ["bruto / netto", "bruto / neto"]]],
+  ["La vivienda", [
+    ["woonoppervlakte", "superficie habitable"], ["slaapkamer", "dormitorio"], ["woonkamer", "salón"], ["keuken", "cocina"],
+    ["badkamer", "baño"], ["berging", "trastero"], ["balkon", "balcón"], ["tuin", "jardín"], ["zolder", "buhardilla"], ["kelder", "sótano"],
+    ["gemeubileerd", "amueblado"], ["gestoffeerd", "semiamueblado (suelos y cortinas)"], ["kaal / ongemeubileerd", "sin amueblar"],
+    ["energielabel", "certificado energético"], ["cv-ketel", "caldera de calefacción"], ["vloerverwarming", "suelo radiante"],
+    ["kamer", "habitación"], ["appartement", "piso"], ["eengezinswoning", "casa unifamiliar"], ["benedenwoning", "planta baja"], ["bovenwoning", "piso en planta alta"]]],
+  ["Contrato y trámites", [
+    ["huurcontract", "contrato de alquiler"], ["bepaalde tijd", "duración determinada"], ["onbepaalde tijd", "duración indefinida"],
+    ["opzegtermijn", "plazo de preaviso"], ["huurder / verhuurder", "inquilino / propietario"], ["makelaar", "agente inmobiliario"],
+    ["bezichtiging", "visita a la vivienda"], ["beschikbaar per", "disponible desde"], ["inschrijving (BRP)", "empadronamiento en el ayuntamiento"],
+    ["inschrijving mogelijk", "se puede empadronar"], ["gemeente", "ayuntamiento"], ["BSN", "número de identificación personal (burgerservicenummer)"],
+    ["DigiD", "identidad digital para trámites oficiales"], ["onderhuur", "subarriendo (suele requerir permiso del propietario)"],
+    ["anti-kraak", "ocupación temporal de un inmueble vacío"], ["woningcorporatie", "entidad de vivienda social"],
+    ["sociale huur / vrije sector", "alquiler social / alquiler libre"], ["opleveringsrapport", "informe de estado al entrar"]]],
+  ["Documentos", [
+    ["identiteitsbewijs", "documento de identidad"], ["loonstrook", "nómina"], ["arbeidscontract", "contrato de trabajo"],
+    ["werkgeversverklaring", "carta de la empresa (contrato y sueldo)"], ["bankafschrift", "extracto bancario"],
+    ["verhuurdersverklaring", "carta del anterior propietario"], ["verblijfsvergunning", "permiso de residencia"]]],
+  ["Frases de anuncios", [
+    ["geen huisdieren", "no se admiten mascotas"], ["niet roken", "no fumadores"], ["per direct beschikbaar", "disponible ya"],
+    ["alleen voor werkenden", "solo para personas con empleo"], ["max. 2 personen", "máximo 2 personas"], ["tijdelijk contract", "contrato temporal"],
+    ["particuliere verhuur", "alquiler de particular"], ["reageren", "responder (al anuncio)"]]]
+];
+const quita = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function pintarGlosario() {
+  const q = quita($("#gBuscar").value.trim());
+  const html = GLOSARIO.map(([cat, items]) => {
+    const f = items.filter(([nl, es]) => !q || quita(nl).includes(q) || quita(es).includes(q));
+    return f.length ? `<h3 class="gcat">${cat}</h3>` + f.map(([nl, es]) => `<div class="term"><b>${esc(nl)}</b><span>${esc(es)}</span></div>`).join("") : "";
+  }).join("");
+  $("#glosario").innerHTML = html || `<p class="hint">No hay resultados para «${esc($("#gBuscar").value)}».</p>`;
+}
+$("#gBuscar").addEventListener("input", pintarGlosario);
+
+const DOCS = [
+  ["id", "Pasaporte o documento de identidad (copia; tapa tu BSN si aparece)"],
+  ["contrato", "Contrato de trabajo"],
+  ["nominas", "Las últimas 3 nóminas (loonstroken)"],
+  ["empresa", "Carta de la empresa con contrato y sueldo (werkgeversverklaring)"],
+  ["banco", "Extracto bancario reciente (algunas agencias lo piden)"],
+  ["anterior", "Carta del anterior propietario (verhuurdersverklaring), si la tienes"],
+  ["residencia", "Permiso de residencia, si no eres ciudadana de la UE"],
+  ["bsn", "BSN, si ya lo tienes (se solicita en el ayuntamiento al empadronarte)"],
+  ["carta", "Carta breve de presentación (puedes usar los mensajes de la pestaña Mensajes)"]
+];
+$("#listaDocs").innerHTML = DOCS.map(([k, t]) =>
+  `<li><label><input type="checkbox" data-doc="${k}" ${estado.docs[k] ? "checked" : ""}><span>${esc(t)}</span></label></li>`).join("");
+$("#listaDocs").addEventListener("change", e => { const k = e.target.dataset.doc; if (k) { estado.docs[k] = e.target.checked; guardar(); } });
+
+const lista = (t, items) => `<h3 class="sub">${t}</h3><ul class="bul">${items.map(i => `<li>${i}</li>`).join("")}</ul>`;
+$("#listaVisita").innerHTML =
+  lista("Dinero", ["¿Cuál es el alquiler exacto y qué incluye (gas, agua, luz, internet)?", "¿Cuánto son los servicekosten y qué cubren?",
+    "¿Cuánto es la fianza (borg), dónde se guarda y cuándo se devuelve?", "¿Hay algún otro pago al firmar? (pide siempre el desglose por escrito)"]) +
+  lista("Contrato", ["¿Es de duración determinada (bepaalde tijd) o indefinida? ¿Cuánto dura y con cuánto preaviso se puede dejar?",
+    "¿Se puede empadronar (inschrijving BRP)? Pídelo por escrito.", "¿Desde cuándo está disponible? ¿Cuándo hay que pagar el primer mes?",
+    "¿Quién es el propietario real y quién firma el contrato?"]) +
+  lista("La vivienda", ["¿Qué tipo de calefacción tiene y cuánto cuesta de media al mes? ¿Cuál es su energielabel?",
+    "Mira humedad o moho, ventanas, ruido, lavadora e internet.", "¿Se hace informe de estado al entrar (opleveringsrapport)? Haz fotos de todo.",
+    "Apunta las lecturas de los contadores de luz y gas.", "¿Se admiten mascotas, visitas largas o subarriendo?",
+    "¿Cuántas personas más han visto el piso y cómo se decide quién se lo queda?"]) +
+  lista("Si es una habitación", ["¿Cuántas personas viven allí y cómo es la convivencia?", "¿El contrato es individual o de todo el grupo? ¿Quién figura como inquilino principal?",
+    "¿El propietario sabe y permite que se alquile la habitación? (el subarriendo suele requerir su permiso)", "¿Cómo se reparten los gastos y la limpieza?"]);
+
+$("#listaEstafa").innerHTML =
+  `<div class="note bad"><b>Regla de oro:</b> no pagues nada, ni envíes tu pasaporte, antes de ver la vivienda en persona y tener un contrato firmado.</div>` +
+  lista("Señales de alarma", [
+    "Te piden dinero por adelantado (fianza, primer mes, «reserva» o «tasa de visita») antes de ver el piso.",
+    "El propietario «está en el extranjero» y te enviará las llaves por correo o mensajería.",
+    "El precio es muy bajo para la zona y los metros.",
+    "Te meten prisa: «hay otros interesados, paga hoy».",
+    "No hay visita ni videollamada en directo enseñando el piso.",
+    "Piden pagar por Western Union, criptomonedas, tarjetas regalo o a una cuenta que no es del propietario ni de la agencia.",
+    "Te piden pasaporte, DNI o BSN antes de la visita.",
+    "Quieren llevar la conversación fuera de la plataforma (solo WhatsApp o un correo gratuito) y escriben con errores extraños.",
+    "Las fotos aparecen en otros anuncios o el mismo piso se anuncia con otro nombre o precio. Prueba la búsqueda inversa de imágenes de Google."]) +
+  lista("Qué hacer", [
+    "Comprueba que la dirección existe y que quien te enseña el piso es quien lo alquila.",
+    "Paga solo a un IBAN neerlandés a nombre del propietario o de la agencia, y con contrato firmado.",
+    "Si tienes dudas, consulta a la <a href=\"https://www.fraudehelpdesk.nl\" target=\"_blank\" rel=\"noopener noreferrer\">Fraudehelpdesk</a> o a la policía."]);
+
+$("#listaAvisos").innerHTML =
+  `<p class="hint">Los pasos exactos pueden cambiar cuando los portales actualicen su web. La idea es la misma en todos: haz tu búsqueda con filtros y guárdala.</p>` +
+  lista("Pararius", ["Crea una cuenta gratuita.", "Haz tu búsqueda con zona, precio y metros (puedes empezar desde la pestaña Buscar de esta página).",
+    "Guarda la búsqueda como alerta. Con la cuenta gratuita recibes un correo diario con los anuncios nuevos.",
+    "Pararius+ es de pago y avisa al momento. Conviene mirar su precio y condiciones antes de contratar nada."]) +
+  lista("Funda", ["Crea una cuenta gratuita.", "Haz tu búsqueda con los filtros y pulsa <b>Bewaar zoekopdracht</b> (guardar búsqueda).",
+    "En la sección <b>Bewaard</b> elige si quieres avisos por correo diarios o notificaciones del móvil.",
+    "La app de Funda para el móvil permite recibir notificaciones push. Funda puede limitar cuántas búsquedas guardas."]) +
+  lista("Kamernet", ["Crea una cuenta, haz la búsqueda y pulsa <b>Save Search</b>.", "Por enlace no admite precio ni metros: ponlos tú dentro del portal antes de guardarla."]) +
+  lista("Hestia", [
+    "Hestia es un servicio gratuito <b>de terceros</b>: no es un portal oficial ni es de Pararius ni de Funda. Reúne anuncios de varias webs y te avisa pronto.",
+    "Se usa a través de Telegram: <a href=\"https://t.me/hestia_homes_bot\" target=\"_blank\" rel=\"noopener noreferrer\">t.me/hestia_homes_bot</a>. Allí configuras ciudad, precio máximo y metros.",
+    "No le des datos personales. Abre siempre el anuncio original y comprueba que es real antes de escribir.",
+    "No he podido comprobar su funcionamiento exacto: sigue las instrucciones que te dé el propio bot."]) +
+  `<div class="note">Consejo: activa avisos en varios sitios a la vez y responde en los primeros minutos. Usa los mensajes de la pestaña Mensajes para ir más rápido.</div>`;
+
+pintarGlosario();
+pintarBuscador();
+pintarPerfil();
+ir();
+</script>
+</body>
+</html>
