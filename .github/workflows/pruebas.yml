@@ -1,0 +1,17 @@
+name: Pruebas
+on:
+  push:
+  schedule:
+    - cron: "0 8 1 * *" # el día 1 de cada mes: límites legales y enlaces
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test pruebas/anuncios.test.mjs
+      - run: node pruebas/enlaces.mjs

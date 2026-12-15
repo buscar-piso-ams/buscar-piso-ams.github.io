@@ -2,13 +2,17 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fff8f1">
 <title>Mi casa en Ámsterdam</title>
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Mi casa">
 <meta name="description" content="Guía y herramientas para buscar alquiler en Ámsterdam y alrededores, en español.">
 <style>
 :root{
@@ -60,7 +64,7 @@ main{max-width:760px;margin:0 auto;padding:18px 16px}
 .stat span{font-size:.85rem;color:var(--ink-2)}
 
 /* Formularios */
-label{display:block;font-weight:600;margin:0 0 6px}
+label,.lbl{display:block;font-weight:600;margin:0 0 6px}
 .hint{display:block;font-weight:400;color:var(--ink-2);font-size:.88rem;margin-top:4px}
 input[type=text],input[type=number],input[type=url],input[type=date],input[type=datetime-local],select,textarea{
   width:100%;min-height:48px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--surface);
@@ -90,7 +94,7 @@ legend{font-weight:600;padding:0;margin-bottom:8px}
 .chips label span{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border:1.5px solid var(--field);border-radius:99px;background:var(--surface)}
 .chips input:checked+span{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .seg input:focus-visible+span,.chips input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}
 .portal{display:flex;flex-direction:column;gap:10px}
 .portal header{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .portal h3{margin:0;font-size:1.15rem}
@@ -128,7 +132,7 @@ legend{font-weight:600;padding:0;margin-bottom:8px}
 
 /* Comparador */
 .check{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-weight:500;min-height:44px}
-.check input{width:22px;height:22px;accent-color:var(--accent)}
+.check input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--accent)}
 .cmp-grid{display:grid;gap:14px}
 .cmp dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:10px 0 0}
 .cmp dt{color:var(--ink-2)}
@@ -142,7 +146,11 @@ legend{font-weight:600;padding:0;margin-bottom:8px}
 @media (min-width:768px){.cmp-grid{grid-template-columns:1fr 1fr}}
 
 /* Mensajes */
-summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:0 0 auto;width:9px;height:9px;margin-right:4px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+details[open]>summary::after{transform:rotate(225deg)}
+.preguntas{list-style:none;margin:0;padding:0}.preguntas li{padding:0 0 12px;margin-bottom:8px;border-bottom:1px solid var(--line)}
 details.card>summary{font-size:1.05rem}
 .gloss{white-space:pre-wrap;font:inherit;background:var(--surface-2);padding:12px;border-radius:var(--r-sm);margin:8px 0 0;color:var(--ink-2)}
 textarea#mCuerpo{line-height:1.45}
@@ -216,10 +224,11 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
   </div>
   <section class="view" id="v-buscar" data-title="Buscar" hidden>
     <h2>Buscar</h2>
-    <p class="lead">Dime qué buscas y abre cada portal con tus filtros ya puestos. Los anuncios los ves en el portal: esta página no los copia.</p>
+    <p class="lead">Abre cada portal con tus filtros ya puestos.</p>
 
-    <div class="card">
-      <fieldset class="seg" aria-label="Tipo de vivienda">
+    <details class="card" id="detFiltros">
+      <summary><span>Mis filtros<span class="hint" id="resumen" aria-live="polite"></span></span></summary>
+      <fieldset class="seg" aria-label="Tipo de vivienda" style="margin-top:12px">
         <legend>¿Qué buscas?</legend>
         <label><input type="radio" name="tipo" value="piso"><span>Piso entero</span></label>
         <label><input type="radio" name="tipo" value="habitacion"><span>Habitación</span></label>
@@ -241,8 +250,7 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
         <div class="field"><label for="fHab">Dormitorios (mínimo)</label>
           <select id="fHab"><option value="0">Da igual</option><option value="1">1 o más</option><option value="2">2 o más</option><option value="3">3 o más</option><option value="4">4 o más</option></select></div>
       </div>
-      <p class="hint" id="resumen" aria-live="polite"></p>
-    </div>
+    </details>
 
     <h3>Abrir en los portales</h3>
     <p class="hint" style="margin-top:-6px">Se abren en otra pestaña. Si no te gusta el resultado, ajusta los filtros dentro del portal.</p>
@@ -253,6 +261,11 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
   <section class="view" id="v-pisos" data-title="Mis pisos" hidden>
     <h2>Mis pisos</h2>
     <p class="lead">Guarda aquí los anuncios que te interesen y sigue cómo va cada uno.</p>
+    <div class="card" id="avisoCopia" hidden>
+      <h3>Guarda una copia de tus pisos</h3>
+      <p>Solo están en este dispositivo. Si se borran los datos del navegador, los pierdes.</p>
+      <div class="row"><button class="btn primary" type="button" id="btnCopiaYa">Descargar copia</button><button class="btn" type="button" id="btnCopiaLuego">Más tarde</button></div>
+    </div>
     <div class="stats" id="statsPisos"></div>
     <div class="row" style="margin:14px 0">
       <button class="btn primary" id="btnNuevoPiso" type="button">+ Añadir un piso</button>
@@ -266,8 +279,8 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
     <p class="lead">Compara tus pisos guardados: lo que pagarás cada mes, lo que necesitas al firmar y los ingresos que te pedirán.</p>
     <div class="card">
       <div class="grid2">
-        <div class="field"><label for="cIngresos">Mis ingresos brutos al mes</label>
-          <div class="money"><span>€</span><input id="cIngresos" type="number" inputmode="numeric" min="0" step="50" placeholder="Ej. 4200"></div></div>
+        <div class="field"><span class="lbl">Mis ingresos<span class="hint">Brutos al mes</span></span>
+          <button class="btn" type="button" data-ajustes data-ingresos style="width:100%;padding:10px 4px;font-size:.92rem"></button></div>
         <div class="field"><label for="cMult">Ingresos que piden<span class="hint">Veces el alquiler</span></label>
           <select id="cMult"><option value="3">3 veces</option><option value="3.5">3,5 veces</option><option value="4">4 veces</option></select></div>
       </div>
@@ -305,7 +318,7 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
           <select id="mContrato"><option value="">No indicar</option><option value="fijo">Indefinido</option><option value="temporal">Temporal</option><option value="autonomo">Autónomo</option></select></div>
         <div class="field"><label for="mPersonas">Personas</label>
           <select id="mPersonas"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
-        <div class="field"><label for="mIng">Ingresos brutos al mes</label><div class="money"><span>€</span><input id="mIng" type="number" inputmode="numeric" min="0" step="50"></div></div>
+        <div class="field"><span class="lbl">Ingresos al mes</span><button class="btn" type="button" data-ajustes data-ingresos style="width:100%;padding:10px 4px;font-size:.92rem"></button></div>
         <div class="field"><label for="mEntrada">Quiero entrar el</label><input id="mEntrada" type="date"></div>
       </div>
       <div class="field" id="campoIngOtro" hidden><label for="mIngOtro">Ingresos de quien paga contigo<span class="hint">Brutos al mes, sumados si son varios. Déjalo vacío si solo pagas tú.</span></label><div class="money"><span>€</span><input id="mIngOtro" type="number" inputmode="numeric" min="0" step="50"></div></div>
@@ -417,6 +430,7 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
     <div class="card">
       <h3>Copia de seguridad</h3>
       <p class="lead">Tus datos se guardan solo en este dispositivo. Descarga una copia para no perderlos o para pasarlos a otro móvil.</p>
+      <p class="hint"><b id="copiaCuando"></b></p>
       <p class="hint">La copia lleva tu nombre, trabajo, ingresos, pisos y notas sin cifrar. Guárdala en un sitio privado y no la compartas.</p>
       <p class="hint"><b>En iPhone o iPad:</b> Safari puede borrar tus datos si pasas unos 7 días sin abrir esta página. Para evitarlo, añádela a la pantalla de inicio y ábrela siempre desde ahí. Ese icono puede empezar vacío: si ya tenías datos, descarga antes una copia y cárgala en él.</p>
       <div class="row" style="margin-top:12px">
@@ -433,6 +447,33 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
   </div>
 </dialog>
 
+<dialog id="dlgHola" aria-labelledby="holaTitulo">
+  <div class="dlg-head"><h2 id="holaTitulo">¡Hola! Tres preguntas y listo</h2></div>
+  <form class="dlg-body" id="formHola" novalidate>
+    <fieldset class="seg" aria-label="Qué buscas">
+      <legend>1. ¿Qué buscas?</legend>
+      <label><input type="radio" name="holaTipo" value="piso" checked><span>Piso entero</span></label>
+      <label><input type="radio" name="holaTipo" value="habitacion"><span>Habitación</span></label>
+      <label><input type="radio" name="holaTipo" value="ambos"><span>Ambos</span></label>
+    </fieldset>
+    <div class="field"><label for="holaMax">2. ¿Cuánto puedes pagar al mes?</label><div class="money"><span>€</span><input id="holaMax" type="number" inputmode="numeric" min="0" step="50" placeholder="Ej. 1500"></div></div>
+    <div class="field"><label for="holaIng">3. ¿Cuánto ganas al mes?<span class="hint">En bruto. Sirve para saber si cumples lo que piden. No sale de este dispositivo.</span></label><div class="money"><span>€</span><input id="holaIng" type="number" inputmode="numeric" min="0" step="50" placeholder="Ej. 4200"></div></div>
+    <div class="row"><button class="btn primary" type="submit">Empezar</button><button class="btn" type="button" id="holaLuego">Ahora no</button></div>
+    <p class="hint">Puedes dejar algo vacío y cambiarlo después en Ajustes.</p>
+  </form>
+</dialog>
+
+<dialog id="dlgVisita" aria-labelledby="vTitulo">
+  <div class="dlg-head"><h2 id="vTitulo">Preguntas de la visita</h2>
+    <button class="icon-btn" id="vCerrar" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="dlg-body">
+    <p class="lead" id="vPiso"></p>
+    <p class="hint">Marca lo que ya sabes y apunta la respuesta. Se guarda solo.</p>
+    <ul class="preguntas" id="vLista"></ul>
+    <button class="btn primary" type="button" id="vListo" style="width:100%">Listo</button>
+  </div>
+</dialog>
+
 <dialog id="dlgPiso" aria-labelledby="pTitulo">
   <div class="dlg-head"><h2 id="pTitulo">Añadir un piso</h2>
     <button class="icon-btn" id="pCerrar" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -441,9 +482,9 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
       <h3>1. Pega el anuncio</h3>
       <div class="field"><label for="pUrl">Enlace del anuncio<span class="hint">Solo se guarda el enlace; la página no lo abre ni lo lee.</span></label>
         <input id="pUrl" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></div>
-      <div class="field"><label for="pTexto">Texto del anuncio<span class="hint">Copia el texto del anuncio y pégalo aquí. Funciona con texto en neerlandés, inglés o español.</span></label>
-        <textarea id="pTexto" rows="5" placeholder="Pega aquí el texto…"></textarea></div>
-      <button class="btn" id="pExtraer" type="button">Extraer precio, metros y dormitorios</button>
+      <div class="field"><label for="pTexto">Texto del anuncio<span class="hint">Cópialo entero y pégalo: los datos se rellenan solos. Vale en neerlandés, inglés o español.</span></label>
+        <textarea id="pTexto" rows="3" placeholder="Pega aquí el texto…"></textarea></div>
+      <button class="btn" id="pExtraer" type="button">Volver a leer el texto</button>
       <p class="hint" id="pExtraido" role="status" aria-live="polite"></p>
     </div>
     <div class="card">
@@ -451,23 +492,28 @@ dialog::backdrop{background:rgba(10,12,18,.55)}
       <div class="field"><label for="pTit">Nombre o dirección</label><input id="pTit" type="text" placeholder="Ej. Eastonstraat, Ámsterdam" autocomplete="off"></div>
       <div class="grid2">
         <div class="field"><label for="pPrecio">Alquiler al mes<span class="hint">Sin gastos</span></label><div class="money"><span>€</span><input id="pPrecio" type="number" inputmode="decimal" min="0" step="10"></div></div>
-        <div class="field"><label for="pGastos">Gastos al mes<span class="hint">Servicekosten</span></label><div class="money"><span>€</span><input id="pGastos" type="number" inputmode="decimal" min="0" step="5"></div></div>
-        <div class="field"><label for="pFianza">Fianza<span class="hint">Borg</span></label><div class="money"><span>€</span><input id="pFianza" type="number" inputmode="decimal" min="0" step="50"></div></div>
         <div class="field"><label for="pM2">Metros (m²)</label><input id="pM2" type="number" inputmode="numeric" min="0"></div>
         <div class="field"><label for="pHab">Dormitorios</label><input id="pHab" type="number" inputmode="numeric" min="0" max="20"></div>
-        <div class="field"><label for="pEstado">Estado</label><select id="pEstado"></select></div>
       </div>
-      <div class="grid2">
+      <div class="field"><label for="pEmp">¿Permite empadronarse?<span class="hint">Inschrijving en el ayuntamiento (BRP). Pregúntalo siempre antes de la visita.</span></label>
+        <select id="pEmp"><option value="?">Sin confirmar</option><option value="si">Sí, permite</option><option value="no">No permite</option></select></div>
+      <details id="pMas">
+      <summary>Más detalles: gastos, fianza, visita, notas…</summary>
+      <div class="grid2" style="margin-top:10px">
+        <div class="field"><label for="pGastos">Gastos al mes<span class="hint">Servicekosten</span></label><div class="money"><span>€</span><input id="pGastos" type="number" inputmode="decimal" min="0" step="5"></div></div>
+        <div class="field"><label for="pFianza">Fianza<span class="hint">Borg</span></label><div class="money"><span>€</span><input id="pFianza" type="number" inputmode="decimal" min="0" step="50"></div></div>
+        <div class="field"><label for="pEstado">Estado</label><select id="pEstado"></select></div>
         <div class="field"><label for="pTipo">Tipo</label><select id="pTipo"><option value="?">Sin indicar</option><option value="piso">Piso entero o estudio</option><option value="habitacion">Habitación</option></select></div>
         <div class="field"><label for="pMuni">Municipio</label><select id="pMuni"><option value="?">Sin indicar</option><option value="ams">Ámsterdam o Weesp</option><option value="otro">Otro</option></select></div>
+      </div>
+      <div class="field"><label for="pVisita">Día y hora de la visita<span class="hint">Déjalo vacío si aún no tienes cita.</span></label><input id="pVisita" type="datetime-local"></div>
+      <div class="grid2">
         <div class="field"><label for="pPuntos">Puntos<span class="hint">WWS. Pídelos al casero.</span></label><input id="pPuntos" type="number" inputmode="numeric" min="0" max="999"></div>
         <div class="field"><label for="pMax">Máximo legal<span class="hint">Maximale huurprijs</span></label><div class="money"><span>€</span><input id="pMax" type="number" inputmode="decimal" min="0" step="10"></div></div>
       </div>
       <p class="hint" style="margin:-4px 0 14px">Los puntos y el máximo legal sirven para saber si el precio es legal. Lo explicamos en Ayuda.</p>
-      <div class="field"><label for="pEmp">¿Permite empadronarse?<span class="hint">Inschrijving en el ayuntamiento (BRP). Pregúntalo siempre antes de la visita.</span></label>
-        <select id="pEmp"><option value="?">Sin confirmar</option><option value="si">Sí, permite</option><option value="no">No permite</option></select></div>
-      <div class="field"><label for="pVisita">Día y hora de la visita<span class="hint">Déjalo vacío si aún no tienes cita.</span></label><input id="pVisita" type="datetime-local"></div>
       <div class="field"><label for="pNotas">Notas</label><textarea id="pNotas" rows="3" placeholder="Contacto, dudas…"></textarea></div>
+      </details>
     </div>
     <div class="row">
       <button class="btn primary" type="submit">Guardar piso</button>
@@ -518,7 +564,10 @@ function normalizar(d) {
   const aj = objeto(d.ajustes), b = objeto(d.busqueda), pf = objeto(d.perfil), docs = objeto(d.docs), ids = new Set();
   return {
     version: VERSION,
-    ajustes: { presupuesto: numero(aj.presupuesto), ingresos: numero(aj.ingresos), ingresosOtro: numero(aj.ingresosOtro), multiplo: unoDe(numero(aj.multiplo), [3, 3.5, 4], 3) },
+    ajustes: { presupuesto: numero(aj.presupuesto), ingresos: numero(aj.ingresos), ingresosOtro: numero(aj.ingresosOtro), multiplo: unoDe(numero(aj.multiplo), [3, 3.5, 4], 3),
+      copia: fechaValida(texto(aj.copia)), copiaLuego: fechaValida(texto(aj.copiaLuego)),
+      // Quien ya usaba la página no necesita la bienvenida
+      bienvenida: aj.bienvenida === true || !!numero(aj.presupuesto) || !!numero(aj.ingresos) || (Array.isArray(d.pisos) && d.pisos.length > 0) },
     busqueda: {
       tipo: unoDe(b.tipo, ["piso", "habitacion", "ambos"], "piso"),
       zonas: Array.isArray(b.zonas) ? ZONAS.map(z => z[0]).filter(id => b.zonas.includes(id)) : busquedaBase().zonas,
@@ -537,7 +586,8 @@ function normalizar(d) {
         // Los pisos guardados antes de existir estos campos se deducen del enlace
         tipo: unoDe(p.tipo, ["piso", "habitacion", "?"], deducirDeUrl(texto(p.url)).tipo), muni: unoDe(p.muni, ["ams", "otro", "?"], deducirDeUrl(texto(p.url)).muni),
         estado: unoDe(p.estado, ESTADOS.map(e => e[0]), "guardado"), emp: unoDe(p.emp, ["si", "no", "?"], "?"), notas: texto(p.notas),
-        contactado: fechaValida(texto(p.contactado)), visita: fechaValida(texto(p.visita))
+        contactado: fechaValida(texto(p.contactado)), visita: fechaValida(texto(p.visita)),
+        respuestas: Object.fromEntries(PREGUNTAS.map(([k]) => [k, objeto(objeto(p.respuestas)[k])]).filter(([, v]) => v.ok === true || texto(v.nota)).map(([k, v]) => [k, { ok: v.ok === true, nota: texto(v.nota) }]))
       };
     })
   };
@@ -595,6 +645,8 @@ function pintar() {
   const desc = estado.pisos.filter(p => p.estado === "descartado").length;
   $("#statsPisos").innerHTML = [["Total", n], ["Contactados", cont], ["Visitas", vis], ["Descartados", desc]]
     .map(([t, v]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join("");
+  $("#avisoCopia").hidden = !tocaCopia();
+  $$("[data-ingresos]").forEach(b => (b.textContent = estado.ajustes.ingresos ? eur(estado.ajustes.ingresos) + " · Cambiar" : "Añadir"));
   pintarPisos();
   pintarComparar();
   pintarPerfil();
@@ -603,11 +655,16 @@ function pintar() {
 
 /* ---------- Ajustes ---------- */
 const dlg = $("#dlgAjustes");
-$("#btnAjustes").onclick = () => {
+function abrirAjustes() {
   $("#setBudget").value = estado.ajustes.presupuesto ?? "";
   $("#setIncome").value = estado.ajustes.ingresos ?? "";
+  const c = estado.ajustes.copia, n = c ? Math.max(0, diasDesde(c)) : 0;
+  $("#copiaCuando").textContent = !c ? "Todavía no has descargado ninguna copia." : "Última copia: " + (n === 0 ? "hoy." : n === 1 ? "ayer." : `hace ${n} días.`);
   dlg.showModal();
-};
+}
+$("#btnAjustes").onclick = abrirAjustes;
+// Los ingresos se escriben solo en Ajustes; el resto de la página los muestra y lleva allí
+document.addEventListener("click", e => { if (e.target.closest("[data-ajustes]")) { abrirAjustes(); $("#setIncome").focus(); } });
 $("#btnCerrar").onclick = () => dlg.close();
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 $("#setBudget").addEventListener("input", e => {
@@ -619,6 +676,22 @@ $("#setBudget").addEventListener("input", e => {
 });
 $("#setIncome").addEventListener("input", e => { estado.ajustes.ingresos = numOrNull(e.target.value); guardar(); });
 
+/* ---------- Bienvenida (solo la primera vez) ---------- */
+const dlgHola = $("#dlgHola");
+$("#formHola").addEventListener("submit", e => {
+  e.preventDefault();
+  const max = numOrNull($("#holaMax").value) || null;
+  estado.busqueda.tipo = $("input[name=holaTipo]:checked").value;
+  estado.busqueda.max = max; estado.ajustes.presupuesto = max;
+  estado.ajustes.ingresos = numOrNull($("#holaIng").value) || null;
+  dlgHola.close();
+});
+$("#holaLuego").onclick = () => dlgHola.close();
+dlgHola.addEventListener("close", () => {
+  estado.ajustes.bienvenida = true; guardar(); pintarBuscador(); pintar();
+  $("#detFiltros").open = estado.busqueda.max === null;
+});
+
 /* ---------- Exportar / importar ---------- */
 function descargar(nombre, contenido) {
   const blob = new Blob([contenido], { type: "application/json" });
@@ -626,10 +699,20 @@ function descargar(nombre, contenido) {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-$("#btnExport").onclick = () => {
+function exportar() {
+  estado.ajustes.copia = new Date().toISOString(); guardar();
   descargar(`copia-alquiler-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(estado, null, 2));
-  aviso("Copia descargada.");
-};
+  aviso("Copia descargada."); pintar();
+}
+$("#btnExport").onclick = () => { exportar(); $("#copiaCuando").textContent = "Última copia: hoy."; };
+$("#btnCopiaYa").onclick = exportar;
+$("#btnCopiaLuego").onclick = () => { estado.ajustes.copiaLuego = new Date().toISOString(); guardar(); pintar(); aviso("Te lo recordaré en una semana."); };
+/* Primera copia: con 3 pisos o a los 3 días. Después, cada 2 semanas. «Más tarde» da una semana */
+function tocaCopia() {
+  const a = estado.ajustes, dias = estado.pisos.map(p => diasDesde(p.creado)).filter(Number.isFinite);
+  if (!estado.pisos.length || (a.copiaLuego && diasDesde(a.copiaLuego) < 7)) return false;
+  return a.copia ? diasDesde(a.copia) >= 14 : estado.pisos.length >= 3 || Math.max(0, ...dias) >= 3;
+}
 function olvidarDanado() {
   danado = null; $("#avisoDanado").hidden = true;
   try { localStorage.removeItem(KEY_DANADO); } catch (e) { /* almacenamiento bloqueado */ }
@@ -704,7 +787,7 @@ function pintarPortales() {
     b.max !== null ? `hasta ${eur(b.max)}` : null, b.min ? `desde ${eur(b.min)}` : null,
     b.m2 ? `${b.m2} m² o más` : null, b.hab ? `${b.hab}+ dormitorios` : null
   ].filter(Boolean);
-  $("#resumen").textContent = "Tu búsqueda: " + partes.join(" · ");
+  $("#resumen").textContent = partes.join(" · ");
 
   const cont = $("#portales");
   if (!sel.length) { cont.innerHTML = `<div class="card warn">Marca al menos una zona.</div>`; return; }
@@ -760,6 +843,23 @@ dlg.addEventListener("close", () => { pintarBuscador(); pintar(); });
 
 /* ---------- Mis pisos ---------- */
 const ESTADOS = [["guardado", "Guardado"], ["contactado", "Contactado"], ["visita", "Visita"], ["solicitado", "Solicitado"], ["rechazado", "No me lo dieron"], ["descartado", "Descartado"]];
+const PREGUNTAS = [
+  ["alquiler", "¿Cuál es el alquiler exacto y qué incluye? (gas, agua, luz, internet)"],
+  ["gastos", "¿Cuánto son los gastos de servicio (servicekosten) y qué cubren?"],
+  ["fianza", "¿Cuánto es la fianza (borg) y cuándo se devuelve?"],
+  ["puntos", "¿Cuántos puntos (WWS) tiene? Pide la puntuación por escrito."],
+  ["empadronar", "¿Me puedo empadronar aquí? (inschrijving BRP)"],
+  ["contrato", "¿El contrato es temporal o indefinido? ¿Con cuánto preaviso puedo irme?"],
+  ["entrada", "¿Desde cuándo está libre?"],
+  ["firma", "¿Quién es el propietario y quién firma el contrato?"],
+  ["calefaccion", "¿Qué calefacción tiene y cuánto se paga al mes?"],
+  ["estado", "Mira si hay humedad, moho o ruido, y cómo están las ventanas, la lavadora e internet."],
+  ["decision", "¿Cómo y cuándo deciden quién se lo queda?"],
+  ["convivencia", "¿Cuánta gente vive aquí y cómo es la convivencia?", true],
+  ["permiso", "¿El propietario sabe y permite que se alquile la habitación?", true]
+]; // true: solo si es una habitación
+const preguntasDe = p => PREGUNTAS.filter(q => !q[2] || p.tipo === "habitacion");
+const respondidas = p => preguntasDe(p).filter(([k]) => p.respuestas?.[k]?.ok).length;
 const cerrado = p => p.estado === "descartado" || p.estado === "rechazado";
 /* Al pasar a «Contactado» se apunta el día, para saber cuánto tardan en responder */
 function cambiarEstado(p, nuevo) {
@@ -946,7 +1046,7 @@ function tituloDesdeUrl(u) {
 
 /* --- Formulario --- */
 const dlgPiso = $("#dlgPiso");
-let formInicial = "", autorrelleno = {};
+let formInicial = "", autorrelleno = {}, largoTexto = 0;
 const valoresForm = () => JSON.stringify($$("input,textarea,select", $("#formPiso")).map(i => i.value));
 const puedeCerrar = () => valoresForm() === formInicial || confirm("No has guardado este piso. ¿Cerrar y perder lo que has escrito?");
 $("#pEstado").innerHTML = ESTADOS.map(([v, n]) => `<option value="${v}">${n}</option>`).join("");
@@ -960,7 +1060,8 @@ function abrirForm(p) {
   $("#pM2").value = p?.m2 ?? ""; $("#pHab").value = p?.hab ?? "";
   $("#pEstado").value = p?.estado || "guardado"; $("#pEmp").value = p?.emp || "?";
   $("#pNotas").value = p?.notas || ""; $("#pVisita").value = p?.visita || "";
-  formInicial = valoresForm(); autorrelleno = {};
+  formInicial = valoresForm(); autorrelleno = {}; largoTexto = 0;
+  $("#pMas").open = !!p; $("#pExtraer").hidden = true;
   dlgPiso.showModal();
 }
 $("#btnNuevoPiso").onclick = () => abrirForm(null);
@@ -970,14 +1071,22 @@ dlgPiso.addEventListener("cancel", e => { if (!puedeCerrar()) e.preventDefault()
 
 /* Tipo y municipio según el enlace, sin tocar lo que ya esté elegido */
 function rellenarDeUrl() {
-  const d = deducirDeUrl($("#pUrl").value.trim());
+  const d = deducirDeUrl($("#pUrl").value.trim()), t = tituloDesdeUrl($("#pUrl").value.trim()), tit = $("#pTit");
+  if (t && (!tit.value.trim() || tit.value === autorrelleno.pTit)) tit.value = autorrelleno.pTit = t;
   for (const [id, v] of [["pTipo", d.tipo], ["pMuni", d.muni]]) if (v !== "?" && $("#" + id).value === "?") $("#" + id).value = autorrelleno[id] = v;
 }
 $("#pUrl").addEventListener("change", rellenarDeUrl);
 // Con cita apuntada, el estado pasa solo a «Visita»
 $("#pVisita").addEventListener("change", e => { if (e.target.value && ["guardado", "contactado"].includes($("#pEstado").value)) $("#pEstado").value = "visita"; });
 
-$("#pExtraer").onclick = () => {
+/* Al pegar, el texto crece de golpe: así se detecta también el «pegar» de los teclados del móvil */
+$("#pTexto").addEventListener("input", e => {
+  const n = e.target.value.length, pegado = e.inputType === "insertFromPaste" || n - largoTexto > 40;
+  largoTexto = n; $("#pExtraer").hidden = !n;
+  if (pegado) leerAnuncio();
+});
+$("#pExtraer").onclick = leerAnuncio;
+function leerAnuncio() {
   const texto = $("#pTexto").value.trim();
   if (!texto) { $("#pExtraido").textContent = "Pega primero el texto del anuncio."; return; }
   // Lo que puso la lectura anterior y nadie ha tocado se vacía: no debe mezclarse con este anuncio
@@ -994,11 +1103,10 @@ $("#pExtraer").onclick = () => {
     else if (k === "precio" || k === "m2" || k === "hab") faltan.push(nombre);
   }
   if (r.emp) { $("#pEmp").value = autorrelleno.pEmp = r.emp; hallados.push("empadronamiento"); }
-  if (!$("#pTit").value.trim()) $("#pTit").value = tituloDesdeUrl($("#pUrl").value);
   $("#pExtraido").textContent =
     (hallados.length ? "Encontrado: " + hallados.join(", ") + ". " : "No he encontrado nada. ") +
     (faltan.length ? "Falta: " + faltan.join(", ") + ". " : "") + notaKamers + "Revisa los datos: pueden estar mal.";
-};
+}
 
 $("#formPiso").addEventListener("submit", e => {
   e.preventDefault();
@@ -1006,7 +1114,7 @@ $("#formPiso").addEventListener("submit", e => {
   const url = urlTxt ? urlSegura(urlTxt) : "";
   if (urlTxt && !url) { aviso("El enlace debe empezar por http:// o https://"); $("#pUrl").focus(); return; }
   const malo = $$("input[type=number],input[type=datetime-local]", e.target).find(i => i.validity.badInput || i.validity.rangeUnderflow || i.validity.rangeOverflow);
-  if (malo) { aviso("Revisa el dato marcado: no es válido o está incompleto."); malo.focus(); return; }
+  if (malo) { aviso("Revisa el dato marcado: no es válido o está incompleto."); if (malo.closest("details")) malo.closest("details").open = true; malo.focus(); return; }
   const titulo = $("#pTit").value.trim() || tituloDesdeUrl(urlTxt) || "Piso sin nombre";
   const repe = url && estado.pisos.find(x => x.id !== editandoId && claveUrl(x.url) === claveUrl(url));
   if (repe && !confirm(`Ya tienes este anuncio guardado como «${repe.titulo}». ¿Guardarlo otra vez?`)) return;
@@ -1026,6 +1134,29 @@ $("#formPiso").addEventListener("submit", e => {
   }
   guardar(); dlgPiso.close(); pintar(); aviso("Piso guardado.");
 });
+
+/* --- Preguntas de la visita --- */
+const dlgVisita = $("#dlgVisita");
+let visitaId = null;
+function abrirVisita(p) {
+  visitaId = p.id; $("#vPiso").textContent = p.titulo;
+  $("#vLista").innerHTML = preguntasDe(p).map(([k, t]) => {
+    const v = p.respuestas?.[k] || {};
+    return `<li><label class="check" style="margin:0"><input type="checkbox" data-q="${k}" ${v.ok ? "checked" : ""}><span>${esc(t)}</span></label>
+      <input type="text" data-nota="${k}" value="${esc(v.nota)}" aria-label="Respuesta: ${esc(t)}" placeholder="Respuesta" autocomplete="off"></li>`;
+  }).join("");
+  dlgVisita.showModal();
+}
+$("#vLista").addEventListener("input", e => {
+  const p = estado.pisos.find(x => x.id === visitaId), k = e.target.dataset.q || e.target.dataset.nota;
+  if (!p || !k) return;
+  const casilla = $(`[data-q=${k}]`, dlgVisita), nota = $(`[data-nota=${k}]`, dlgVisita).value;
+  if (e.target !== casilla && nota.trim()) casilla.checked = true; // si apunta la respuesta, ya está preguntado
+  p.respuestas = { ...p.respuestas, [k]: { ok: casilla.checked, nota } };
+  guardar();
+});
+$("#vCerrar").onclick = $("#vListo").onclick = () => dlgVisita.close();
+dlgVisita.addEventListener("close", pintar);
 
 /* --- Lista --- */
 function pintarPisos() {
@@ -1067,6 +1198,7 @@ function pintarPisos() {
       ${paso ? `<p class="paso"><b>Siguiente paso</b>${esc(paso)}</p>` : ""}
       <div class="acciones">
         ${cerrado(p) ? "" : `<button class="btn${est === "guardado" ? " primary" : ""}" style="flex:1 1 100%" type="button" data-act="mensaje">Escribir mensaje</button>`}
+        ${["visita", "solicitado"].includes(est) || p.visita || respondidas(p) ? `<button class="btn" style="flex:1 1 100%" type="button" data-act="preguntas">Preguntas de la visita (${respondidas(p)} de ${preguntasDe(p).length})</button>` : ""}
         <select data-act="estado" aria-label="Estado de ${esc(p.titulo)}">${ESTADOS.map(([v, t]) => `<option value="${v}" ${v === est ? "selected" : ""}>${t}</option>`).join("")}</select>
         ${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Ver anuncio</a>` : ""}
         <button class="btn" type="button" data-act="editar">Editar</button>
@@ -1080,6 +1212,7 @@ $("#v-pisos").addEventListener("click", e => {
   const b = e.target.closest("button[data-act]"); if (!b) return;
   const p = estado.pisos.find(x => x.id === b.closest(".piso").dataset.id); if (!p) return;
   if (b.dataset.act === "editar") abrirForm(p);
+  if (b.dataset.act === "preguntas") abrirVisita(p);
   if (b.dataset.act === "mensaje") { $("#mPiso").value = p.id; alMensaje = true; location.hash = "#mensajes"; }
   if (b.dataset.act === "borrar" && confirm(`¿Borrar «${p.titulo}»?`)) {
     estado.pisos = estado.pisos.filter(x => x !== p); guardar(); pintar(); aviso("Piso borrado.");
@@ -1138,7 +1271,7 @@ function analizarLegal(p) {
       const quien = social ? "para alquiler social, sumando a todo el hogar" : varios ? "para un hogar de 2 o más personas" : "para 1 persona";
       const base = `El límite es de ${eur(tope)} brutos al año ${quien} (dato de 2026)`;
       // Al año entran 12 pagas y la paga de vacaciones, normalmente el 8 %
-      if (!mes) a.push({ nivel: "nd", texto: base + ". Escribe tus ingresos en Comparar para ver si lo cumples." });
+      if (!mes) a.push({ nivel: "nd", texto: base + ". Escribe tus ingresos en Ajustes para ver si lo cumples." });
       else if (mes * 12 > tope) a.push({ nivel: "no", corto: "Superas los ingresos para el permiso", texto: `${base} y tú ganas unos ${masMil(mes * 12)}, sin contar la paga de vacaciones. Pregunta al Ayuntamiento antes de seguir.` });
       else if (mes * 12 * 1.08 > tope) a.push({ nivel: "warn", corto: "Cerca del límite de ingresos", texto: `${base} y tú, con la paga de vacaciones, rondas los ${masMil(mes * 12 * 1.08)}. Pregunta al Ayuntamiento antes de seguir.` });
       else a.push({ nivel: "ok", texto: `${base} y tú, con la paga de vacaciones, ganas unos ${masMil(mes * 12 * 1.08)}.` });
@@ -1157,6 +1290,13 @@ function detalleLegal(p) {
 
 /* Máximo legal en contratos desde el 1-7-2023: 2 meses de alquiler base (Wet goed verhuurderschap) */
 const avisoFianza = p => (p.precio && p.fianza > p.precio * 2 ? `<span class="badge no">Fianza ilegal: el máximo son 2 meses (${eur(p.precio * 2)})</span>` : "");
+
+/* Motivos para no quedarse un piso por barato que sea */
+const problemasGraves = p => [
+  p.emp === "no" ? "no permite empadronarse" : null,
+  p.precio && p.fianza > p.precio * 2 ? "la fianza supera el máximo legal" : null,
+  ...analizarLegal(p).filter(x => x.nivel === "no").map(x => x.corto.charAt(0).toLowerCase() + x.corto.slice(1))
+].filter(Boolean);
 
 /* Cálculo de un piso. mult = veces el alquiler que suelen pedir; ingresos = brutos mensuales de ella */
 function calcular(p, mult, ingresos) {
@@ -1177,8 +1317,6 @@ function calcular(p, mult, ingresos) {
 
 function pintarComparar() {
   const propios = estado.ajustes.ingresos, ingresos = ingresosTotales(), mult = estado.ajustes.multiplo || 3;
-  const act = document.activeElement;
-  if (act !== $("#cIngresos")) $("#cIngresos").value = propios ?? "";
   $("#cMult").value = String(mult);
   $("#cOrden").value = cmpOrden; $("#cDescartados").checked = cmpDescartados;
 
@@ -1196,8 +1334,8 @@ function pintarComparar() {
 
   const pres = estado.ajustes.presupuesto;
   const suma = ingresos && ingresos !== propios ? `<p class="hint">Cuento ${eur(ingresos)} al mes: tus ingresos y los de quien paga contigo (en Mensajes › Mis datos).</p>` : "";
-  const aviso0 = ingresos ? suma : `<div class="card warn">Escribe tus ingresos brutos arriba para ver si cumples lo que piden.</div>`;
-  const tarjetas = datos.map(({ p, c }) => {
+  const aviso0 = ingresos ? suma : `<div class="card warn">Añade tus ingresos para ver si cumples lo que piden.</div>`;
+  const tarjeta = ({ p, c, graves }) => {
     let ing;
     if (c.cumple === null) ing = `<div class="estado-ing nd">Pedirán unos ${eur(c.minIng)} brutos al mes.</div>`;
     else if (c.cumple) ing = `<div class="estado-ing ok">✓ Cumples: piden ${eur(c.minIng)} y tienes ${eur(ingresos)}.</div>`;
@@ -1207,6 +1345,7 @@ function pintarComparar() {
     const emp = p.emp === "si" ? `<span class="badge ok">Permite empadronarse</span>` : p.emp === "no" ? `<span class="badge no">No permite empadronarse</span>` : `<span class="badge warn">Empadronamiento sin confirmar</span>`;
     return `<article class="card cmp">
       <h3 style="margin:0 0 6px">${esc(p.titulo)}</h3>
+      ${graves.length ? `<p class="note bad"><b>Cuidado:</b> ${esc(graves.join("; "))}.</p>` : ""}
       <div class="badges"><span class="badge">${est}</span>${emp}${sobrePres}${avisoFianza(p)}${etiquetasLegales(p)}</div>
       <dl>
         <dt>Alquiler</dt><dd>${eur(p.precio)}</dd>
@@ -1217,12 +1356,14 @@ function pintarComparar() {
         <dt class="sep">Fianza ${c.fianzaEstimada ? `<span class="est">(estimada: 2 meses)</span>` : ""}</dt><dd class="sep">${eur(c.fianza)}</dd>
         <dt>Pago al firmar<br><span class="est">1.er mes + fianza</span></dt><dd>${eur(c.inicial)}</dd>
       </dl>${ing}</article>`;
-  }).join("");
+  };
+  datos.forEach(x => (x.graves = problemasGraves(x.p)));
+  const bien = datos.filter(x => !x.graves.length), mal = datos.filter(x => x.graves.length);
   const aparte = sinPrecio.length ? `<p class="hint">Sin precio, no comparados: ${sinPrecio.map(p => esc(p.titulo)).join(", ")}.</p>` : "";
-  cont.innerHTML = aviso0 + `<div class="cmp-grid">${tarjetas}</div>` + aparte +
+  cont.innerHTML = aviso0 + (bien.length ? `<div class="cmp-grid">${bien.map(tarjeta).join("")}</div>` : "") +
+    (mal.length ? `<h3 style="margin-top:22px">Con un problema importante</h3><p class="hint">Van al final aunque sean más baratos.</p><div class="cmp-grid">${mal.map(tarjeta).join("")}</div>` : "") + aparte +
     `<p class="hint" style="margin-top:14px">Los ingresos exigidos se calculan sobre el alquiler base, sin gastos. Cada casero o agencia decide su regla: confírmalo con ellos. La fianza estimada es orientativa.</p>`;
 }
-$("#cIngresos").addEventListener("input", e => { estado.ajustes.ingresos = numOrNull(e.target.value); guardar(); pintarComparar(); });
 $("#cMult").addEventListener("change", e => { estado.ajustes.multiplo = +e.target.value; guardar(); pintarComparar(); });
 $("#cOrden").addEventListener("change", e => { cmpOrden = e.target.value; pintarComparar(); });
 $("#cDescartados").addEventListener("change", e => { cmpDescartados = e.target.checked; pintarComparar(); });
@@ -1289,7 +1430,7 @@ function plantilla(tipo, lang, c) {
       nl: () => ({
         asunto: c.adres ? `Interesse in ${c.adres}` : "Interesse in uw huurwoning",
         l: ["Geachte heer/mevrouw,",
-          `Met veel interesse las ik uw advertentie${c.adres ? ` voor ${c.adres}` : ""}${c.url ? ` (${c.url})` : ""}. Is de woning nog beschikbaar? Ik zou graag een bezichtiging plannen.`,
+          `Met veel interesse heb ik uw advertentie${c.adres ? ` voor ${c.adres}` : ""}${c.url ? ` (${c.url})` : ""} gelezen. Is de woning nog beschikbaar? Ik zou graag een bezichtiging plannen.`,
           `Even kort over mij: ik ben ${c.nombre} en ik werk als ${c.trabajo}${c.contrato ? ` (${c.contrato})` : ""}.${c.ingresos ? ` ${c.juntos ? "Ons gezamenlijke" : "Mijn"} bruto maandinkomen is € ${c.ingresos}${c.cumple ? `, minstens ${c.mult} keer de huurprijs` : ""}.` : ""}`,
           `Ik zoek een woning vanaf ${c.entrada} voor ${c.personas}.`,
           "Na de bezichtiging kan ik snel de nodige documenten aanleveren, zoals mijn arbeidscontract, recente loonstroken en een werkgeversverklaring.",
@@ -1324,8 +1465,8 @@ function plantilla(tipo, lang, c) {
           `Ik zag jullie kamer${c.adres ? ` (${c.adres})` : ""}${c.url ? ` – ${c.url}` : ""} en ik ben erg geïnteresseerd!`,
           `Ik ben ${c.nombre} en ik werk als ${c.trabajo}.${c.sobre ? " " + c.sobre : ""}`,
           `Ik zoek een kamer vanaf ${c.entrada}.`,
-          "Een paar vragen: wat is de huur per maand en zijn de servicekosten inbegrepen? Is inschrijving op het adres (BRP) mogelijk? Met hoeveel mensen woon je samen en hoe is de sfeer in huis?",
-          "Kan ik langskomen voor een kennismaking, of eerst videobellen?", `Groetjes,\n${c.nombre}`]
+          "Een paar vragen: wat is de huur per maand en zijn de servicekosten inbegrepen? Is inschrijving op het adres (BRP) mogelijk? Met hoeveel mensen wonen jullie en hoe is de sfeer in huis?",
+          "Kan ik langskomen voor een kennismaking, of zullen we eerst videobellen?", `Groetjes,\n${c.nombre}`]
       }),
       en: () => ({
         asunto: c.adres ? `Interested in your room – ${c.adres}` : "Interested in your room",
@@ -1371,7 +1512,6 @@ function pintarPerfil() {
   const pf = estado.perfil;
   $("#mNombre").value = pf.nombre || ""; $("#mTrabajo").value = pf.trabajo || ""; $("#mContrato").value = pf.contrato || "";
   $("#mPersonas").value = String(pf.personas || 1); $("#mEntrada").value = pf.entrada || ""; $("#mSobre").value = pf.sobre || "";
-  if (document.activeElement !== $("#mIng")) $("#mIng").value = estado.ajustes.ingresos ?? "";
   $("#campoIngOtro").hidden = !(+pf.personas > 1);
   if (document.activeElement !== $("#mIngOtro")) $("#mIngOtro").value = estado.ajustes.ingresosOtro ?? "";
   const sel = $("#mPiso"), previo = sel.value;
@@ -1392,7 +1532,6 @@ async function copiar(texto, msg) {
 
 [["#mNombre", "nombre"], ["#mTrabajo", "trabajo"], ["#mContrato", "contrato"], ["#mPersonas", "personas"], ["#mEntrada", "entrada"], ["#mSobre", "sobre"]]
   .forEach(([sel, k]) => $(sel).addEventListener("input", e => { estado.perfil[k] = e.target.value; guardar(); pintarMensaje(); }));
-$("#mIng").addEventListener("input", e => { estado.ajustes.ingresos = numOrNull(e.target.value); guardar(); pintarMensaje(); pintarComparar(); });
 $("#mIngOtro").addEventListener("input", e => { estado.ajustes.ingresosOtro = numOrNull(e.target.value); guardar(); pintarMensaje(); });
 $("#mPersonas").addEventListener("change", pintarPerfil);
 $("#mPiso").addEventListener("change", () => { $("#mEnviado").hidden = true; pintarMensaje(); });
@@ -1480,6 +1619,7 @@ $("#listaDocs").addEventListener("change", e => { const k = e.target.dataset.doc
 
 const lista = (t, items) => `<h3 class="sub">${t}</h3><ul class="bul">${items.map(i => `<li>${i}</li>`).join("")}</ul>`;
 $("#listaVisita").innerHTML =
+  `<p class="hint">Cuando apuntes una visita, tendrás las preguntas principales dentro del piso para marcarlas y escribir las respuestas.</p>` +
   lista("Dinero", ["¿Cuál es el alquiler exacto y qué incluye (gas, agua, luz, internet)?", "¿Cuántos puntos (WWS) tiene la vivienda y cuál es su máximo legal? Pide la puntuación por escrito (puntentelling).",
     "¿Cuánto son los servicekosten y qué cubren?",
     "¿Cuánto es la fianza (borg), dónde se guarda y cuándo se devuelve?", "¿Hay algún otro pago al firmar? (pide siempre el desglose por escrito)"]) +
@@ -1565,10 +1705,12 @@ $("#listaAvisos").innerHTML =
 estado = cargar();
 $("#avisoDanado").hidden = !danado;
 $("#detPerfil").open = !estado.perfil.nombre;
+$("#detFiltros").open = estado.busqueda.max === null; // con los filtros puestos, los portales quedan a mano
 pintarGlosario();
 pintarBuscador();
 pintarPerfil();
 ir();
+if (!estado.ajustes.bienvenida && !danado) dlgHola.showModal();
 </script>
 </body>
 </html>
